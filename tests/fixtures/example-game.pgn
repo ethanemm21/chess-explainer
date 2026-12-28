@@ -1,0 +1,21 @@
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.12.28"]
+[Round "-"]
+[White "WhitePlayer"]
+[Black "BlackPlayer"]
+[Result "1-0"]
+[CurrentPosition "1k5B/1p2K2p/8/2Q2q2/8/6P1/2b2P1P/8 b - - 10 35"]
+[ECO "D00"]
+[WhiteElo "209"]
+[BlackElo "180"]
+[TimeControl "60"]
+[Termination "WhitePlayer won on time"]
+
+1. d4 c6 2. Nc3 d5 3. Bf4 Bf5 4. e3 e6 5. Qe2 Bb4 6. O-O-O $6 Bxc3 7. bxc3 Qb6 8.
+c4 dxc4 9. Qxc4 Nd7 $6 10. Nf3 $6 c5 $4 11. g3 $9 cxd4 $9 12. Qxd4 $9 e5 $4 13. Qxb6 $4
+axb6 14. Bxe5 Rxa2 $2 15. Rxd7 $3 Kxd7 $6 16. Bxg7 Bxc2 $2 17. Bxh8 Be4 18. Bb5+ $4 Kc7
+$9 19. Rd1 $9 Rc2+ $1 20. Kb1 Rc5+ $2 21. Kb2 $4 Rxb5+ $1 22. Kc3 Rc5+ 23. Kd4 Bxf3 $1 24.
+e4 $2 Bxd1 25. e5 b5 26. e6 b4 27. exf7 b3 $2 28. fxg8=Q b2 29. Qf8 $9 b1=Q 30. Qxc5+
+Kb8 $4 31. Ke3 $9 Qb3+ $2 32. Kd4 $4 Bc2 $4 33. Ke5 $9 Qd3 $9 34. Kf6 $9 Qf5+ $4 35. Ke7 $9
+1-0
