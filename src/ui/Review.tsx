@@ -3,6 +3,7 @@ import { Chessboard } from 'react-chessboard'
 import { moveLabel, playerName, type Game } from '../chess/game'
 import type { Engine } from '../engine/engine'
 import { EvalBar } from './EvalBar'
+import { MomentList } from './MomentList'
 import { MoveList } from './MoveList'
 import { useAnalysis } from './useAnalysis'
 
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function Review({ game, side, engine }: Props) {
-  const { evaluations, error } = useAnalysis(game, engine)
+  const { evaluations, moments, progress, error } = useAnalysis(game, engine)
   const [ply, setPly] = useState(0)
   const [flipped, setFlipped] = useState(side === 'b')
   const last = game.moves.length
@@ -85,17 +86,23 @@ export function Review({ game, side, engine }: Props) {
         </div>
       </section>
       <div className="side-column">
-        {error ? (
+        {error && (
           <p className="error" role="alert">
             {error}
           </p>
-        ) : (
-          evaluations.length < game.fens.length && (
-            <label className="progress">
-              Checking every move with Stockfish...
-              <progress value={evaluations.length} max={game.fens.length} />
-            </label>
-          )
+        )}
+        {progress && (
+          <label className="progress">
+            {progress.label}
+            <progress value={progress.done} max={progress.total || 1} />
+          </label>
+        )}
+        {!error && (
+          <MomentList
+            moments={moments}
+            working={progress !== null}
+            onOpen={(moment) => setPly(moment.index + 1)}
+          />
         )}
         <MoveList game={game} ply={ply} onSelect={setPly} />
       </div>

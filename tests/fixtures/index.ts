@@ -7,6 +7,8 @@ const read = (name: string) => readFileSync(join(import.meta.dirname, name), 'ut
 export const exampleGame = read('example-game.pgn')
 /** Morphy's "Opera Game", Paris 1858. */
 export const operaGame = read('opera-game.pgn')
+/** The "Berlin Draw", a quiet draw that many grandmasters have played move for move. */
+export const berlinDraw = read('berlin-draw.pgn')
 
 const API = 'https://api.chess.com/pub/player/whiteplayer/games'
 

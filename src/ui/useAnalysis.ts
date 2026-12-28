@@ -2,31 +2,66 @@ import { useEffect, useState } from 'react'
 import type { Game } from '../chess/game'
 import { EngineError, type Engine } from '../engine/engine'
 import { evaluateGame, type Evaluation } from '../review/analyze'
+import { findMoments, type Moment } from '../review/moments'
 
 export interface Analysis {
   /** Filled in from the start of the game while the engine works. */
   evaluations: Evaluation[]
+  /** In game order. Grows while the second pass runs. */
+  moments: Moment[]
+  /** What the engine is doing now, or null when it has finished. */
+  progress: { label: string; done: number; total: number } | null
   error: string | null
 }
 
-const EMPTY: Analysis = { evaluations: [], error: null }
+function starting(game: Game): Analysis {
+  return {
+    evaluations: [],
+    moments: [],
+    progress: { label: 'Checking every move with Stockfish...', done: 0, total: game.fens.length },
+    error: null,
+  }
+}
 
 export function useAnalysis(game: Game, engine: Engine): Analysis {
-  const [analysis, setAnalysis] = useState(EMPTY)
+  const [analysis, setAnalysis] = useState(() => starting(game))
 
   useEffect(() => {
     const controller = new AbortController()
-    setAnalysis(EMPTY)
-    evaluateGame(
-      engine,
-      game,
-      (_ply, evaluation) =>
-        setAnalysis((now) => ({ ...now, evaluations: [...now.evaluations, evaluation] })),
-      controller.signal,
-    ).catch((error: unknown) => {
-      if (controller.signal.aborted) return
+    const { signal } = controller
+
+    async function run() {
+      setAnalysis(starting(game))
+      const evaluations = await evaluateGame(
+        engine,
+        game,
+        (ply, evaluation) =>
+          setAnalysis((now) => ({
+            ...now,
+            evaluations: [...now.evaluations, evaluation],
+            progress: now.progress && { ...now.progress, done: ply + 1 },
+          })),
+        signal,
+      )
+      await findMoments(
+        engine,
+        game,
+        evaluations,
+        ({ done, total, moments }) =>
+          setAnalysis((now) => ({
+            ...now,
+            moments,
+            progress: { label: 'Looking closer at the key moments...', done, total },
+          })),
+        signal,
+      )
+      setAnalysis((now) => ({ ...now, progress: null }))
+    }
+
+    run().catch((error: unknown) => {
+      if (signal.aborted) return
       if (!(error instanceof EngineError)) throw error
-      setAnalysis((now) => ({ ...now, error: error.message }))
+      setAnalysis((now) => ({ ...now, progress: null, error: error.message }))
     })
     return () => controller.abort()
   }, [game, engine])

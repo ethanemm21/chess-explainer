@@ -32,14 +32,15 @@ npm run build      # static files in dist/
 
 ## Layout
 
-- `src/chess/`: PGN loading, and later material, exchanges and move facts
+- `src/chess/`: PGN loading, material and exchanges
 - `src/chesscom/`: chess.com API client and game list
-- `src/engine/` (next): UCI parser, worker client, search queue, scores
-- `src/review/` (next): thresholds, key moments, natural replies, lines, sentences
+- `src/engine/`: UCI parser, worker client, search queue, scores
+- `src/review/`: thresholds, key moments, natural replies, lines, sentences
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
-Only `src/ui/` may import React, so everything else can be tested in Node.
+Only `src/ui/` may import React, so everything else can be tested in Node. Tests that use the real Stockfish need one file
+each, because this build starts only once per process.
 
 ## Version 1
 
@@ -47,19 +48,23 @@ Only `src/ui/` may import React, so everything else can be tested in Node.
 - [x] 2. Paste a PGN and step through it
 - [x] 3. Find games by chess.com username
 - [x] 4. Engine worker, evaluation bar, whole-game analysis
-- [ ] 5. Key moments
+- [x] 5. Key moments
 - [ ] 6. "What if they...?" lines with arrows, a material count and one sentence per move
 - [ ] 7. Tune on the real games, polish the phone layout
 
 ### Key moments
 
-Each one has an *idea move*, the strong move the beginner needs to understand.
+Each one has an *idea move*, the strong move the beginner needs to understand. All thresholds are in
+`src/review/thresholds.ts`. "Chances" are winning chances from 0 to 100, not pawns.
 
-| Key moment | Flagged when | Idea move |
+| Kind | Flagged when | Shown first |
 |---|---|---|
-| Big swing | Mover's winning chances drop 15+ points | Opponent's best reply |
-| Good sacrifice | Gives up 2+ points of material, is within 5 points of Stockfish's choice, mover isn't losing after | The move played |
-| Missed material | Stockfish's best line wins 2+ more points of material than the move played | The missed best move |
+| Miss | The opponent just slipped by 15+, and the move gives back at least half of that without falling clearly behind | The better move, and why it works |
+| Mistake | The mover's chances drop 15+ in any other case | How the opponent punishes it |
+| Good sacrifice | Offers 2+ points of material (a knight for a pawn), within 5 of Stockfish's choice, mover isn't losing | The move played |
+
+A miss is about chances, not material. The model case is 11. g3 in `example-game.pgn`: 11. dxc5 only wins a pawn that
+Black can take back, but it leads to 11...Nxc5 12. Qb5+ Qxb5 13. Bxb5+ Ke7 14. Bd6+ and White wins a knight.
 
 ### "What if" lines
 
