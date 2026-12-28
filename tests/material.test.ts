@@ -4,7 +4,7 @@ import {
   exchangeValue,
   materialLead,
   materialWonBy,
-  threatsAgainstMover,
+  nextThreats,
   winningCaptures,
 } from '../src/chess/material'
 import { loadGame } from '../src/chess/game'
@@ -40,7 +40,7 @@ describe('material', () => {
       ['exd5', 8], // The rook takes back.
       ['exf5', 4], // The queen takes back.
     ])
-    expect(threatsAgainstMover(fen.replace(' w ', ' b ')).map(({ value }) => value)).toEqual([8, 4])
+    expect(nextThreats(fen.replace(' w ', ' b ')).map(({ value }) => value)).toEqual([8, 4])
   })
 })
 

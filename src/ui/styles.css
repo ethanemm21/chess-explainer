@@ -465,3 +465,144 @@ main,
     min-height: 44px;
   }
 }
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.exploring {
+  outline: 3px solid var(--accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+}
+
+.legend .key {
+  width: 1.4rem;
+  height: 0.4rem;
+  border-radius: 3px;
+}
+
+/* Same colours as the arrows on the board. */
+.key.played {
+  background: #e08a1e;
+}
+
+.key.better {
+  margin-left: 0.8rem;
+  background: #2e9e5b;
+}
+
+.moment-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.moment-panel .back {
+  justify-self: start;
+}
+
+.idea ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.what-if {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  width: 100%;
+  text-align: left;
+}
+
+.what-if small {
+  color: var(--muted);
+}
+
+.what-if[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.caption {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.caption > button {
+  justify-self: start;
+}
+
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-weight: 700;
+}
+
+.count,
+.material {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.count {
+  font-size: 0.9rem;
+}
+
+.sentence {
+  font-size: 1.1rem;
+}
+
+.note {
+  margin-top: 0.4rem;
+  color: var(--miss);
+  font-weight: 600;
+}
+
+.outcome-card {
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  border-left: 4px solid var(--line);
+  background: var(--bg);
+}
+
+.outcome-card.checkmate,
+.outcome-card.material,
+.outcome-card.position {
+  border-color: var(--win);
+}
+
+.outcome-card.worse {
+  border-color: var(--miss);
+}
+
+.outcome-text {
+  font-weight: 700;
+}
+
+.outcome-card ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

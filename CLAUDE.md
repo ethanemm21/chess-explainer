@@ -49,8 +49,8 @@ each, because this build starts only once per process.
 - [x] 3. Find games by chess.com username
 - [x] 4. Engine worker, evaluation bar, whole-game analysis
 - [x] 5. Key moments
-- [ ] 6. "What if they...?" lines with arrows, a material count and one sentence per move
-- [ ] 7. Tune on the real games, polish the phone layout
+- [x] 6. "What if they...?" lines with arrows, a material count and one sentence per move
+- [x] 7. Tune on the real games, polish the phone layout
 
 ### Key moments
 
@@ -68,13 +68,26 @@ Black can take back, but it leads to 11...Nxc5 12. Qb5+ Qxb5 13. Bxb5+ Ke7 14. B
 
 ### "What if" lines
 
-From the position after the idea move, take the natural replies: capture the piece, or defend/move what is attacked, or
-answer the check. Score them with `go searchmoves`. If several moves defend, use the one Stockfish rates highest. Follow
-Stockfish's line until the trades finish (no check, no capture just played or coming next), at most 12 half-moves.
+After the idea move, `replies.ts` lists natural replies: take (or take back) with each piece, defend or move what is
+attacked, answer the check. Stockfish's own best reply is always marked, and added if none of those cover it. Each is
+scored with `go searchmoves`; if several moves fit, Stockfish picks. `line.ts` then follows Stockfish, at most 16
+half-moves, and stops at one of these:
+
+- checkmate
+- material has been won and nothing big can be taken back
+- a calm position, when no material win follows
+
+`outcome.ts` describes the ending. A line can be winning without winning material, so that has its own card. It lists what
+changed on the board as facts, never as Stockfish's reasons, because Stockfish gives none.
+
+Inside a line, other natural replies are offered one level deep ("What if they trade queens?").
 
 ### Engine settings
 
-Fixed node counts and a reset between searches, so the same PGN always gives the same review.
+Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first
+pass, 300k to confirm moments, 500k for lines. Lines were compared at 300k, 500k and 800k: 300k gave weaker endings.
+
+Changing a node count or threshold can change the lines. Reread them for `example-game.pgn` and don't only fix the tests.
 
 ## Later versions
 

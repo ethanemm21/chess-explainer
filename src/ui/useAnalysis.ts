@@ -23,6 +23,15 @@ function starting(game: Game): Analysis {
   }
 }
 
+function withDeeperScores(quick: Evaluation[], moments: Moment[]): Evaluation[] {
+  const evaluations = [...quick]
+  for (const { index, before, after } of moments) {
+    evaluations[index] = before
+    evaluations[index + 1] = after
+  }
+  return evaluations
+}
+
 export function useAnalysis(game: Game, engine: Engine): Analysis {
   const [analysis, setAnalysis] = useState(() => starting(game))
 
@@ -51,6 +60,8 @@ export function useAnalysis(game: Game, engine: Engine): Analysis {
           setAnalysis((now) => ({
             ...now,
             moments,
+            // The deeper scores replace the quick ones, so the bar and the text agree.
+            evaluations: withDeeperScores(evaluations, moments),
             progress: { label: 'Looking closer at the key moments...', done, total },
           })),
         signal,

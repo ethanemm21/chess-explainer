@@ -25,3 +25,21 @@ export const SACRIFICE_FLOOR = 45
 
 /** The better line must win this many more points to count as missed material. */
 export const MISSED_POINTS = 2
+
+/** A line shows at least a reply and the answer to it, and never more half-moves than this. */
+export const MIN_LINE = 2
+export const MAX_LINE = 16
+/** The most half-moves to show when neither side comes out clearly better. */
+export const MAX_LEVEL_LINE = 6
+/** The far end of an engine line is unreliable, so search again after this many half-moves. */
+export const TRUSTED_MOVES = 6
+
+/** Being this many points up counts as having won material. */
+export const WON_POINTS = 2
+/** Chance at which the app says "winning" and "clearly better" (about +3.0 and +1.7). */
+export const WINNING = 75
+export const CLEARLY_BETTER = 65
+/** Within this much of 50 the game is called level (about one pawn either way). */
+export const LEVEL = 10
+/** A reply this much worse than the best one is a poor choice even if the game goes on. */
+export const POOR_REPLY = 10

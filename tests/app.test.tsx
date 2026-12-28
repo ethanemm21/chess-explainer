@@ -2,6 +2,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { loadGame } from '../src/chess/game'
 import { App } from '../src/ui/App'
 import { exampleGame } from './fixtures'
 import { mockChessCom } from './mockChessCom'
@@ -94,3 +95,39 @@ it('says so when the engine cannot start', async () => {
   await user.click(screen.getByRole('button', { name: 'Next' }))
   expect(position()).toHaveTextContent('1. d4')
 })
+
+it('opens a key moment, plays a "what if" line, and returns to the game', async () => {
+  const user = userEvent.setup()
+  const beforeG3 = loadGame(exampleGame).fens[20]!
+  const { engine } = startScriptedEngine({ [beforeG3]: { cp: 400, move: 'd4c5' } })
+  render(<App startEngine={() => engine} />)
+  await user.click(screen.getByLabelText(/^PGN/))
+  await user.paste(exampleGame)
+  await user.click(screen.getByRole('button', { name: 'Review this game' }))
+
+  await user.click(await screen.findByRole('button', { name: /11\. g3.*Miss/ }))
+  expect(screen.getByText(/Black's last move gave White a big chance/)).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'What was better: 11. dxc5' })).toBeVisible()
+  expect(screen.getByText(/Better: dxc5/)).toBeVisible()
+
+  const question = await screen.findByRole('button', {
+    name: 'What if they take back with the knight?',
+  })
+  await user.click(question)
+  await waitFor(() => expect(position()).toHaveTextContent('11. dxc5'))
+  expect(question).toHaveAttribute('aria-pressed', 'true')
+  expect(
+    screen.getByText("White's pawn takes the pawn on c5, attacking the queen on b6."),
+  ).toBeVisible()
+  expect(screen.getByText('White is 1 point ahead.')).toBeVisible()
+
+  await user.keyboard('{ArrowRight}')
+  expect(position()).toHaveTextContent('11... Nxc5')
+  expect(screen.getByText('Material is even.')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'End' }))
+  expect(screen.getByText(/Stockfish (scores|gives)/)).toBeVisible()
+
+  await user.click(screen.getByRole('button', { name: /Back to the game/ }))
+  expect(position()).toHaveTextContent('11. g3')
+  expect(screen.getByRole('heading', { name: 'Key moments' })).toBeVisible()
+}, 20_000)

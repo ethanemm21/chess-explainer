@@ -74,7 +74,7 @@ export function passTurn(fen: string): string | null {
 }
 
 /** What the side that just moved would win if it could move again. */
-export function threatsAgainstMover(fen: string): Threat[] {
+export function nextThreats(fen: string): Threat[] {
   const passed = passTurn(fen)
   return passed ? winningCaptures(passed) : []
 }

@@ -1,9 +1,12 @@
 # Chess Explainer
 
-Explains chess game reviews to beginners. No account and no server needed.
+Explains chess game reviews to beginners. It answers the question you actually have: *"but what if they just take it?"*
 
-**Status:** in progress. You can find a chess.com game or paste a PGN, then step through it. Evaluations, key moments and
-"what if they...?" lines come next.
+1. Find a game by chess.com username, or paste a PGN.
+2. Stockfish checks every move, in your browser, and picks out the key moments: misses, mistakes and good sacrifices.
+3. Open one and ask "What if they...?" to see the natural reply play out on the board, one plain sentence per move.
+
+Every line and score comes from Stockfish. No account and no server needed.
 
 ## Run it on your computer
 
@@ -23,4 +26,4 @@ The first install is large because the Stockfish package includes every version 
 
 ## Credits
 
-Evaluations will come from [Stockfish.js](https://github.com/nmrugg/stockfish.js), which is licensed under GPL-3.0.
+Lines and evaluations come from [Stockfish.js](https://github.com/nmrugg/stockfish.js), which is licensed under GPL-3.0.
