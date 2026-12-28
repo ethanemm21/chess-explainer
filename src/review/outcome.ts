@@ -7,6 +7,8 @@ import { CLEARLY_BETTER, LEVEL, POOR_REPLY, WINNING, WON_POINTS } from './thresh
 export interface Outcome {
   kind: 'checkmate' | 'material' | 'position' | 'worse' | 'fine'
   text: string
+  /** What the idea's side gets, in a few words, when it is something you can see on the board. */
+  prize: string | null
   /** Things that changed on the board. Facts, not Stockfish's reasons: it doesn't give any. */
   changes: string[]
 }
@@ -32,28 +34,24 @@ export function describeOutcome({ start, moves, end, side, bestChance }: Ending)
   const changes = boardChanges(start, moves, side)
 
   if (end.over === 'checkmate' && end.winner === side) {
-    return { kind: 'checkmate', text: `${us} wins by checkmate.`, changes: [] }
+    const prize = `${us} wins by checkmate`
+    return { kind: 'checkmate', text: `${prize}.`, prize, changes: [] }
   }
   if (end.over === null && end.line.score.type === 'mate' && chance === 100) {
     const count = Math.abs(end.line.score.value)
-    return {
-      kind: 'checkmate',
-      text: `${us} can force checkmate in ${count} ${count === 1 ? 'move' : 'moves'}.`,
-      changes: [],
-    }
+    const prize = `${us} can force checkmate in ${count} ${count === 1 ? 'move' : 'moves'}`
+    return { kind: 'checkmate', text: `${prize}.`, prize, changes: [] }
   }
   if (gain >= WON_POINTS && chance >= CLEARLY_BETTER) {
-    return {
-      kind: 'material',
-      text: `${us} wins ${describeWin(start, finish, side)}. Stockfish scores it ${score}.`,
-      changes,
-    }
+    const prize = `${us} wins ${describeWin(start, finish, side)}`
+    return { kind: 'material', text: `${prize}. Stockfish scores it ${score}.`, prize, changes }
   }
   if (chance >= CLEARLY_BETTER) {
     const lead = materialLead(finish, side)
     const verdict = chance >= WINNING ? 'a winning position' : 'a clear advantage'
     return {
       kind: 'position',
+      prize: null,
       text: `${describeLead(materialLead(finish, 'w'))}, ${lead > 0 ? 'and' : 'but'} Stockfish gives ${us} ${verdict} (${score}).`,
       changes,
     }
@@ -61,12 +59,14 @@ export function describeOutcome({ start, moves, end, side, bestChance }: Ending)
   if (chance >= bestChance + POOR_REPLY) {
     return {
       kind: 'worse',
+      prize: null,
       text: `${them} had a better reply. Stockfish scores this ${score}.`,
       changes,
     }
   }
   return {
     kind: 'fine',
+    prize: null,
     text: `${balance(chance, us, them)} Stockfish scores it ${score}.`,
     changes: [],
   }

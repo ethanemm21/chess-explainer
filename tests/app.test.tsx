@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { loadGame } from '../src/chess/game'
@@ -124,10 +124,46 @@ it('opens a key moment, plays a "what if" line, and returns to the game', async 
   await user.keyboard('{ArrowRight}')
   expect(position()).toHaveTextContent('11... Nxc5')
   expect(screen.getByText('Material is even.')).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'End' }))
+  // Moving by hand stops it playing by itself.
+  expect(screen.getByRole('button', { name: 'Play' })).toBeVisible()
+  await user.keyboard('{End}')
   expect(screen.getByText(/Stockfish (scores|gives)/)).toBeVisible()
 
   await user.click(screen.getByRole('button', { name: /Back to the game/ }))
   expect(position()).toHaveTextContent('11. g3')
   expect(screen.getByRole('heading', { name: 'Key moments' })).toBeVisible()
+}, 20_000)
+
+it('plays a line by itself through to the explanation, and can be watched again', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  try {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const beforeG3 = loadGame(exampleGame).fens[20]!
+    const { engine } = startScriptedEngine({ [beforeG3]: { cp: 400, move: 'd4c5' } })
+    render(<App startEngine={() => engine} />)
+    await user.click(screen.getByLabelText(/^PGN/))
+    await user.paste(exampleGame)
+    await user.click(screen.getByRole('button', { name: 'Review this game' }))
+    await user.click(await screen.findByRole('button', { name: /11\. g3.*Miss/ }))
+    await user.click(
+      await screen.findByRole('button', { name: 'What if they take back with the knight?' }),
+    )
+    const pause = await screen.findByRole('button', { name: 'Pause' })
+    expect(position()).toHaveTextContent('11. dxc5')
+
+    const nextMove = () => act(() => vi.advanceTimersByTime(8000))
+    nextMove()
+    expect(position()).toHaveTextContent('11... Nxc5')
+    await user.click(pause)
+    nextMove()
+    expect(position()).toHaveTextContent('11... Nxc5')
+
+    await user.click(screen.getByRole('button', { name: 'Play' }))
+    for (let i = 0; i < 16; i++) nextMove()
+    expect(screen.getByText(/Stockfish (scores|gives)/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Watch again' }))
+    expect(position()).toHaveTextContent('11. dxc5')
+  } finally {
+    vi.useRealTimers()
+  }
 }, 20_000)

@@ -1,9 +1,12 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { loadGame } from '../src/chess/game'
 import { evaluate } from '../src/review/analyze'
 import { ideasFor } from '../src/review/ideas'
 import { playOut, repliesTo } from '../src/review/line'
 import { CONFIRM_NODES } from '../src/review/thresholds'
+import { branchKey, LineStory } from '../src/ui/LineStory'
 import { exampleGame } from './fixtures'
 import { startNodeEngine } from './nodeEngine'
 import { checkLine, sans } from './review'
@@ -56,6 +59,23 @@ it('explains why 11. g3 missed 11. dxc5, even though Black can take back', async
     "White's rook on d1 is on an open file, with no pawns in its way.",
     "Black's king can no longer castle.",
   ])
+
+  // The first line wins nothing you can see, so its ending points to the trade.
+  expect(line.outcome.prize).toBeNull()
+  const story = renderToStaticMarkup(
+    createElement(LineStory, {
+      open: { question: 'What if they take back with the knight?', line, idea: better },
+      step: line.steps.length - 1,
+      loading: false,
+      onGo: () => {},
+      onBranch: () => {},
+      prepared: new Map([[branchKey({ reply: trade, at: 2 }), branch]]),
+      onLeaveBranch: null,
+    }),
+  )
+  expect(story).toContain(
+    'For example, if Black tries to trade queens after Qb5+, White wins a knight.',
+  )
 
   // Search again from scratch: the same question must get the same line.
   ;(engine as unknown as { done: Map<string, unknown> }).done.clear()

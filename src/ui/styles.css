@@ -534,39 +534,69 @@ h3 {
   box-shadow: inset 4px 0 0 var(--accent);
 }
 
-.caption {
-  display: grid;
-  gap: 0.6rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.caption > button {
-  justify-self: start;
-}
-
-.question {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1rem;
+.controls .play {
+  min-width: 8rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 700;
 }
 
-.count,
-.material {
-  color: var(--muted);
-  font-weight: 400;
+.story {
+  border-color: var(--accent);
 }
 
-.count {
-  font-size: 0.9rem;
+.line-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line-moves button {
+  min-height: 36px;
+  padding: 0.2rem 0.5rem;
+}
+
+.line-moves small {
+  margin-right: 0.25rem;
+  opacity: 0.75;
+}
+
+.line-moves .upcoming {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.line-moves [aria-current] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* Room for two lines of text, so the page doesn't jump on every move. */
+.telling {
+  min-height: 5.5rem;
+}
+
+.material {
+  color: var(--muted);
 }
 
 .sentence {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .note {
@@ -582,17 +612,29 @@ h3 {
   background: var(--bg);
 }
 
-.outcome-card.checkmate,
-.outcome-card.material,
-.outcome-card.position {
+.outcome-card.ends-checkmate,
+.outcome-card.ends-material,
+.outcome-card.ends-position {
   border-color: var(--win);
 }
 
-.outcome-card.worse {
+.outcome-card.ends-worse {
   border-color: var(--miss);
 }
 
+.outcome-card h3 {
+  color: var(--win);
+}
+
 .outcome-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.outcome-card .watch {
+  margin: 0.4rem 0;
+  border-color: var(--accent);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -602,7 +644,26 @@ h3 {
 }
 
 .branches {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 0.4rem;
+}
+
+@media (max-width: 760px) {
+  /* Keep the board, the controls and the explanation on one screen. */
+  .watching .player {
+    display: none;
+  }
+
+  .watching {
+    gap: 0.75rem;
+  }
+
+  .story {
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .sentence {
+    font-size: 1.1rem;
+  }
 }

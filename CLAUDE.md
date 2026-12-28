@@ -82,6 +82,11 @@ changed on the board as facts, never as Stockfish's reasons, because Stockfish g
 
 Inside a line, other natural replies are offered one level deep ("What if they trade queens?").
 
+A line plays by itself and ends with "Why this doesn't work for Black". Beginners didn't realise they had to press Next, so
+never hide the explanation behind a button. Moving by hand pauses it, and it doesn't start by itself for people who ask
+their device for less motion. When a line wins without winning material, the ending points to another natural reply that
+does lose something, worked out by Stockfish in the background (`src/ui/useBranches.ts`).
+
 ### Engine settings
 
 Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first

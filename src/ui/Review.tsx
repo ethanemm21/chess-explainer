@@ -8,11 +8,13 @@ import type { Moment } from '../review/moments'
 import type { Reply } from '../review/replies'
 import { QUICK_NODES } from '../review/thresholds'
 import { EvalBar } from './EvalBar'
-import { LineCaption } from './LineCaption'
+import { LineStory } from './LineStory'
 import { MomentList } from './MomentList'
 import { askWhatIf, MomentPanel, type OpenLine } from './MomentPanel'
 import { MoveList } from './MoveList'
 import { useAnalysis } from './useAnalysis'
+import { useAutoplay } from './useAutoplay'
+import { useBranches } from './useBranches'
 
 const HIGHLIGHT = { backgroundColor: 'rgba(245, 200, 60, 0.5)' }
 const ARROWS = { move: '#2f7fd1', threat: '#d1453b', better: '#2e9e5b', played: '#e08a1e' }
@@ -43,10 +45,25 @@ export function Review({ game, side, engine }: Props) {
   // The same controls step through the game, or through the open line.
   const position = view ? view.step : ply
   const last = view ? view.line.steps.length - 1 : game.moves.length
+  const autoplay = useAutoplay(view && view.line.steps, position, () =>
+    setView((now) => now && { ...now, step: Math.min(last, now.step + 1) }),
+  )
+
+  const prepared = useBranches(engine, view)
+
+  /** Moving by hand takes over from autoplay. */
   function go(to: number) {
+    autoplay.pause()
     const next = Math.min(last, Math.max(0, to))
     if (view) setView({ ...view, step: next })
     else setPly(next)
+  }
+
+  function togglePlay() {
+    if (!view) return
+    if (autoplay.playing) return autoplay.pause()
+    if (position === last) setView({ ...view, step: view.line.opening })
+    autoplay.play()
   }
 
   useEffect(() => {
@@ -86,17 +103,19 @@ export function Review({ game, side, engine }: Props) {
   function showLine(open: OpenLine, parent: View | null = null) {
     setBranchError(null)
     setView({ ...open, step: open.line.opening, parent })
+    autoplay.start()
     // On a phone the questions are below the board, so bring it back into view.
     const top = boardColumn.current?.getBoundingClientRect().top ?? 0
     if (top < 0) boardColumn.current?.scrollIntoView()
   }
 
-  async function branch(from: View, reply: Reply) {
+  async function branch(from: View, reply: Reply, at: number) {
+    autoplay.pause()
     setBranching(true)
     setBranchError(null)
     try {
       const { signal } = new AbortController()
-      const shown = from.line.steps.slice(0, from.step + 1)
+      const shown = from.line.steps.slice(0, at + 1)
       const line = await playOut(from.idea, { engine, signal, urgent: true }, reply, shown)
       showLine({ idea: from.idea, question: askWhatIf(reply), line }, from)
     } catch (problem) {
@@ -126,7 +145,7 @@ export function Review({ game, side, engine }: Props) {
   const topView = view && rootOf(view)
 
   return (
-    <div className="review">
+    <div className={view ? 'review watching' : 'review'}>
       <section className="board-column" aria-label="Board" ref={boardColumn}>
         <p className="player">{playerName(game, top)}</p>
         <div className="board-row">
@@ -149,23 +168,36 @@ export function Review({ game, side, engine }: Props) {
         </div>
         <p className="player">{playerName(game, bottom)}</p>
         <div className="controls">
-          <button type="button" disabled={position === 0} onClick={() => go(0)}>
-            Start
-          </button>
+          {!view && (
+            <button type="button" disabled={position === 0} onClick={() => go(0)}>
+              Start
+            </button>
+          )}
           <button type="button" disabled={position === 0} onClick={() => go(position - 1)}>
             Back
           </button>
+          {view && (
+            <button type="button" className="play" onClick={togglePlay}>
+              {autoplay.playing ? 'Pause' : position === last ? 'Watch again' : 'Play'}
+            </button>
+          )}
           <button type="button" disabled={position === last} onClick={() => go(position + 1)}>
             Next
           </button>
-          <button type="button" disabled={position === last} onClick={() => go(last)}>
-            End
-          </button>
+          {!view && (
+            <button type="button" disabled={position === last} onClick={() => go(last)}>
+              End
+            </button>
+          )}
           <button type="button" onClick={() => setFlipped(!flipped)}>
             Flip
           </button>
         </div>
-        <p className="position" role="status" aria-label="Current move">
+        <p
+          className={view ? 'position visually-hidden' : 'position'}
+          role="status"
+          aria-label="Current move"
+        >
           {move ? `${moveLabel(move)} ${move.san}` : 'Starting position'}
         </p>
         {better && moment && (
@@ -173,16 +205,6 @@ export function Review({ game, side, engine }: Props) {
             <span className="key played" /> Played: {moment.move.san}
             <span className="key better" /> Better: {better.san}
           </p>
-        )}
-        {view && (
-          <LineCaption
-            question={view.question}
-            line={view.line}
-            step={view.step}
-            loading={branching}
-            onBranch={(reply) => void branch(view, reply)}
-            onLeaveBranch={view.parent && (() => setView(view.parent))}
-          />
         )}
         {branchError && (
           <p className="error" role="alert">
@@ -192,6 +214,23 @@ export function Review({ game, side, engine }: Props) {
       </section>
 
       <div className="side-column">
+        {view && (
+          <LineStory
+            open={view}
+            step={view.step}
+            loading={branching}
+            prepared={prepared}
+            onGo={go}
+            onBranch={(reply, at) => void branch(view, reply, at)}
+            onLeaveBranch={
+              view.parent &&
+              (() => {
+                autoplay.pause()
+                setView(view.parent)
+              })
+            }
+          />
+        )}
         {error && (
           <p className="error" role="alert">
             {error}

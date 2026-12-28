@@ -145,7 +145,7 @@ function surfaceView(move: Move, idea: Idea, outcome: Outcome): string | null {
   const lead = materialLead(move.after, idea.side)
   if (lead > 0) return null
   const them = sideName(opposite(idea.side))
-  return `This looks ${lead === 0 ? 'fine' : 'good'} for ${them}. Keep going to see why it isn't.`
+  return `This looks ${lead === 0 ? 'fine' : 'good'} for ${them}, but watch what happens next.`
 }
 
 /** Follows Stockfish from `fen` until the point of the line is on the board. */
