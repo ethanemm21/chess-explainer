@@ -1,14 +1,24 @@
 import { useState } from 'react'
 import { loadGame, type Game } from '../chess/game'
+import type { Engine } from '../engine/engine'
+import { startBrowserEngine } from '../engine/worker'
 import { GamePicker } from './GamePicker'
 import { Review } from './Review'
 
-export function App() {
+interface Props {
+  /** Tests pass a stand-in here. */
+  startEngine?: () => Engine
+}
+
+export function App({ startEngine = startBrowserEngine }: Props) {
   const [review, setReview] = useState<{ game: Game; side: 'w' | 'b' } | null>(null)
+  // Started with the first game, then kept, so its answers are remembered.
+  const [engine, setEngine] = useState<Engine | null>(null)
 
   /** Throws PgnError when the text isn't a usable game. */
   function open(pgn: string, side: 'w' | 'b' = 'w') {
     setReview({ game: loadGame(pgn), side })
+    if (!engine) setEngine(startEngine())
   }
 
   return (
@@ -28,7 +38,7 @@ export function App() {
         <div hidden={review !== null}>
           <GamePicker onOpen={open} />
         </div>
-        {review && <Review game={review.game} side={review.side} />}
+        {review && engine && <Review game={review.game} side={review.side} engine={engine} />}
       </main>
       <footer className="site-footer">
         Uses <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, licensed under{' '}

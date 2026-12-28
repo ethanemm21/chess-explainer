@@ -219,6 +219,84 @@ main,
   gap: 0.5rem;
 }
 
+.board-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.eval-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #33383a;
+}
+
+.eval-bar.flipped {
+  flex-direction: column;
+}
+
+.eval-white {
+  background: #f8f7f3;
+  transition: height 0.3s;
+}
+
+.eval-text {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The number sits at the end of the side that is ahead. */
+.eval-text.on-white {
+  color: #23302b;
+}
+
+.eval-text.on-black {
+  top: 4px;
+  bottom: auto;
+  color: #f8f7f3;
+}
+
+.flipped .eval-text.on-white {
+  top: 4px;
+  bottom: auto;
+}
+
+.flipped .eval-text.on-black {
+  top: auto;
+  bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eval-white {
+    transition: none;
+  }
+}
+
+.side-column {
+  display: grid;
+  gap: 1rem;
+}
+
+.progress {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
 .board {
   overflow: hidden;
   border-radius: 6px;

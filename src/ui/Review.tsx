@@ -1,11 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Chessboard } from 'react-chessboard'
 import { moveLabel, playerName, type Game } from '../chess/game'
+import type { Engine } from '../engine/engine'
+import { EvalBar } from './EvalBar'
 import { MoveList } from './MoveList'
+import { useAnalysis } from './useAnalysis'
 
 const HIGHLIGHT = { backgroundColor: 'rgba(245, 200, 60, 0.5)' }
 
-export function Review({ game, side }: { game: Game; side: 'w' | 'b' }) {
+interface Props {
+  game: Game
+  /** Whose side of the board to start from. */
+  side: 'w' | 'b'
+  engine: Engine
+}
+
+export function Review({ game, side, engine }: Props) {
+  const { evaluations, error } = useAnalysis(game, engine)
   const [ply, setPly] = useState(0)
   const [flipped, setFlipped] = useState(side === 'b')
   const last = game.moves.length
@@ -35,18 +46,21 @@ export function Review({ game, side }: { game: Game; side: 'w' | 'b' }) {
       <section className="board-column" aria-label="Board">
         <p className="player">{playerName(game, top)}</p>
         {/* Display only. Without inert, every piece is a tab stop and blocks scrolling on phones. */}
-        <div className="board" inert>
-          <Chessboard
-            options={{
-              id: 'review',
-              position: game.fens[ply]!,
-              boardOrientation: flipped ? 'black' : 'white',
-              allowDragging: false,
-              allowDrawingArrows: false,
-              animationDurationInMs: 200,
-              squareStyles: move ? { [move.from]: HIGHLIGHT, [move.to]: HIGHLIGHT } : {},
-            }}
-          />
+        <div className="board-row">
+          <EvalBar evaluation={evaluations[ply]} flipped={flipped} />
+          <div className="board" inert>
+            <Chessboard
+              options={{
+                id: 'review',
+                position: game.fens[ply]!,
+                boardOrientation: flipped ? 'black' : 'white',
+                allowDragging: false,
+                allowDrawingArrows: false,
+                animationDurationInMs: 200,
+                squareStyles: move ? { [move.from]: HIGHLIGHT, [move.to]: HIGHLIGHT } : {},
+              }}
+            />
+          </div>
         </div>
         <p className="player">{playerName(game, bottom)}</p>
         <p className="position" role="status" aria-label="Current move">
@@ -70,7 +84,21 @@ export function Review({ game, side }: { game: Game; side: 'w' | 'b' }) {
           </button>
         </div>
       </section>
-      <MoveList game={game} ply={ply} onSelect={setPly} />
+      <div className="side-column">
+        {error ? (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        ) : (
+          evaluations.length < game.fens.length && (
+            <label className="progress">
+              Checking every move with Stockfish...
+              <progress value={evaluations.length} max={game.fens.length} />
+            </label>
+          )
+        )}
+        <MoveList game={game} ply={ply} onSelect={setPly} />
+      </div>
     </div>
   )
 }

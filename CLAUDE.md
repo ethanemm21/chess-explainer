@@ -45,8 +45,8 @@ Only `src/ui/` may import React, so everything else can be tested in Node.
 
 - [x] 1. Project setup
 - [x] 2. Paste a PGN and step through it
-- [x] 3. Find games by chess.com username (live games request still to be confirmed from a home connection)
-- [ ] 4. Engine worker, evaluation bar, whole-game analysis
+- [x] 3. Find games by chess.com username
+- [x] 4. Engine worker, evaluation bar, whole-game analysis
 - [ ] 5. Key moments
 - [ ] 6. "What if they...?" lines with arrows, a material count and one sentence per move
 - [ ] 7. Tune on the real games, polish the phone layout

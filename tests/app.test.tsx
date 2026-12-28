@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from '../src/ui/App'
 import { exampleGame } from './fixtures'
 import { mockChessCom } from './mockChessCom'
+import { startScriptedEngine } from './scriptedEngine'
 
 beforeEach(() => {
   mockChessCom()
@@ -16,7 +17,7 @@ const position = () => screen.getByRole('status', { name: 'Current move' })
 
 async function paste(text: string) {
   const user = userEvent.setup()
-  render(<App />)
+  render(<App startEngine={() => startScriptedEngine().engine} />)
   await user.click(screen.getByLabelText(/^PGN/))
   await user.paste(text)
   await user.click(screen.getByRole('button', { name: 'Review this game' }))
@@ -47,7 +48,7 @@ it('says what is wrong with a bad paste and stays on the page', async () => {
 
 it('finds games by username, opens one from that side, and comes back to the list', async () => {
   const user = userEvent.setup()
-  render(<App />)
+  render(<App startEngine={() => startScriptedEngine().engine} />)
   await user.type(screen.getByLabelText('Chess.com username'), 'WhitePlayer{Enter}')
   const lost = await screen.findByRole('button', { name: /Lost.*Rival \(400\).*Black/ })
 
@@ -67,7 +68,29 @@ it('finds games by username, opens one from that side, and comes back to the lis
 
 it('explains when the username does not exist', async () => {
   const user = userEvent.setup()
-  render(<App />)
+  render(<App startEngine={() => startScriptedEngine().engine} />)
   await user.type(screen.getByLabelText('Chess.com username'), 'nobody{Enter}')
   expect(await screen.findByRole('alert')).toHaveTextContent('Check the spelling')
+})
+
+it('fills in the evaluation while you step through', async () => {
+  const user = await paste(exampleGame)
+  // The stand-in always scores +0.2 for the side to move.
+  expect(await screen.findByRole('img', { name: 'Evaluation +0.2' })).toBeVisible()
+  await user.keyboard('{ArrowRight}')
+  expect(await screen.findByRole('img', { name: 'Evaluation -0.2' })).toBeVisible()
+  await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull())
+})
+
+it('says so when the engine cannot start', async () => {
+  const user = userEvent.setup()
+  const { engine, crash } = startScriptedEngine()
+  render(<App startEngine={() => engine} />)
+  await user.click(screen.getByLabelText(/^PGN/))
+  await user.paste(exampleGame)
+  crash()
+  await user.click(screen.getByRole('button', { name: 'Review this game' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent("engine couldn't start")
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  expect(position()).toHaveTextContent('1. d4')
 })

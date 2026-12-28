@@ -14,7 +14,12 @@ describe('PlayerGames', () => {
     const player = await PlayerGames.find('  WhitePlayer ')
     const games = await player.nextMonth()
     expect(
-      games.map(({ opponent, color, outcome, timeControl }) => [opponent, color, outcome, timeControl]),
+      games.map(({ opponent, color, outcome, timeControl }) => [
+        opponent,
+        color,
+        outcome,
+        timeControl,
+      ]),
     ).toEqual([
       ['BlackPlayer', 'w', 'win', '1 min'],
       ['Rival', 'b', 'loss', '3 min + 2 sec'],

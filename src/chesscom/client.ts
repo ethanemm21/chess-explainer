@@ -10,7 +10,8 @@ const MESSAGES: Record<LookupProblem, string> = {
   // A browser reports "blocked by chess.com" and "no internet" the same way.
   unreachable:
     "Couldn't get games from chess.com. Check your internet connection and try again, or paste the game's PGN instead.",
-  unexpected: "Chess.com sent something unexpected. Try again later, or paste the game's PGN instead.",
+  unexpected:
+    "Chess.com sent something unexpected. Try again later, or paste the game's PGN instead.",
 }
 
 export class LookupError extends Error {
