@@ -1,7 +1,10 @@
 export type Outcome = 'win' | 'loss' | 'draw'
 
 export interface GameSummary {
+  /** Chess.com's number for the game. */
   id: string
+  /** The month chess.com files it under, such as "2026/12". */
+  month: string
   pgn: string
   /** The colour the searched player had. */
   color: 'w' | 'b'
@@ -59,7 +62,7 @@ function isGame(value: unknown): value is ApiGame {
  * Turns one month from chess.com into a list, newest first. Variants (Chess960
  * and so on) and games without a PGN are left out. Null if it isn't a month.
  */
-export function parseMonth(data: unknown, username: string): GameSummary[] | null {
+export function parseMonth(data: unknown, username: string, month: string): GameSummary[] | null {
   const games = (data as { games?: unknown } | null)?.games
   if (!Array.isArray(games)) return null
 
@@ -71,7 +74,8 @@ export function parseMonth(data: unknown, username: string): GameSummary[] | nul
       const me = isWhite ? game.white : game.black
       const them = isWhite ? game.black : game.white
       return {
-        id: game.url,
+        id: game.url.split('/').at(-1)!,
+        month,
         pgn: game.pgn,
         color: isWhite ? 'w' : 'b',
         outcome: me.result === 'win' ? 'win' : DRAWS.has(me.result) ? 'draw' : 'loss',

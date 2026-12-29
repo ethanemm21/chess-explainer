@@ -1,0 +1,26 @@
+import { expect, it } from 'vitest'
+import { parseRoute, pathOf, type Route } from '../src/ui/routes'
+
+it.each<[string, Route]>([
+  ['/', { page: 'home' }],
+  ['/pasted-game', { page: 'pasted' }],
+  ['/some_one-1/games', { page: 'games', username: 'some_one-1' }],
+  ['/a%2Fb/games', { page: 'games', username: 'a/b' }],
+  [
+    '/someone/games/2026/12/123',
+    { page: 'game', username: 'someone', month: '2026/12', id: '123' },
+  ],
+])('%s is one page, both ways', (path, route) => {
+  expect(parseRoute(path)).toEqual(route)
+  expect(pathOf(route)).toBe(path)
+})
+
+it.each([
+  ['/someone', '/someone/games'],
+  ['/someone/games/', '/someone/games'],
+  ['/someone/games/5', '/'],
+  ['/someone/else', '/'],
+  ['/%', '/'],
+])('tidies %s to %s', (typed, tidy) => {
+  expect(pathOf(parseRoute(typed))).toBe(tidy)
+})

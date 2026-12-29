@@ -94,6 +94,18 @@ pass, 300k to confirm moments, 500k for lines. Lines were compared at 300k, 500k
 
 Changing a node count or threshold can change the lines. Reread them for `example-game.pgn` and don't only fix the tests.
 
+## Addresses
+
+`src/ui/routes.ts` maps each page to an address, without a routing library:
+
+- `/`: the first page
+- `/{username}/games`: that player's games
+- `/{username}/games/{year}/{month}/{chess.com game id}`: one game. Not "5th most recent", because that changes with every
+  new game. The month is there so a link needs only one request.
+- `/pasted-game`: a pasted game, kept in that tab only. Never put the PGN in the address.
+
+Opening a link shows its address to the host, so the username and game id reach Cloudflare. Nothing else may go in there.
+
 ## Hosting
 
 Cloudflare builds and publishes every push to `main`, so run all tests before pushing there. It is set up in the owner's

@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { PgnError } from '../chess/game'
-import type { OpenGame } from './GamePicker'
 
-export function PasteForm({ onOpen }: { onOpen: OpenGame }) {
+export function PasteForm({ onPaste }: { onPaste: (pgn: string) => void }) {
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   function submit(event: FormEvent) {
     event.preventDefault()
     try {
-      onOpen(text)
+      onPaste(text)
       setError(null)
     } catch (problem) {
       if (!(problem instanceof PgnError)) throw problem

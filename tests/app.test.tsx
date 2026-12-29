@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { loadGame } from '../src/chess/game'
@@ -11,6 +11,8 @@ import { startScriptedEngine } from './scriptedEngine'
 beforeEach(() => {
   mockChessCom()
   localStorage.clear()
+  sessionStorage.clear()
+  window.history.replaceState(null, '', '/')
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -57,13 +59,16 @@ it('finds games by username, opens one from that side, and comes back to the lis
   await screen.findByRole('button', { name: /Draw.*OldFriend/ })
   expect(screen.queryByRole('button', { name: 'Load older games' })).toBeNull()
 
+  expect(window.location.pathname).toBe('/WhitePlayer/games')
   await user.click(lost)
+  expect(window.location.pathname).toBe('/WhitePlayer/games/2026/12/2')
   // The player had Black, so the opponent is shown at the top.
   const names = screen.getByRole('region', { name: 'Board' }).querySelectorAll('.player')
   expect(names[0]).toHaveTextContent('Paul Morphy')
 
   await user.click(screen.getByRole('button', { name: 'Pick a game' }))
   expect(screen.getByRole('button', { name: /Lost.*Rival/ })).toBeVisible()
+  expect(screen.getByRole('button', { name: /Draw.*OldFriend/ })).toBeVisible()
   expect(localStorage.getItem('chess-explainer.username')).toBe('WhitePlayer')
 })
 
@@ -167,3 +172,59 @@ it('plays a line by itself through to the explanation, and can be watched again'
     vi.useRealTimers()
   }
 }, 20_000)
+
+const openAt = (path: string) => {
+  window.history.replaceState(null, '', path)
+  return render(<App startEngine={() => startScriptedEngine().engine} />)
+}
+
+it("opens a game from its link, from that player's side", async () => {
+  openAt('/WhitePlayer/games/2026/12/2')
+  const board = await screen.findByRole('region', { name: 'Board' })
+  expect(board.querySelectorAll('.player')[0]).toHaveTextContent('Paul Morphy')
+  expect(document.title).toMatch(/^Paul Morphy vs .* - Chess Explainer$/)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Pick a game' }))
+  expect(await screen.findByRole('button', { name: /Lost.*Rival/ })).toBeVisible()
+})
+
+it('says so when a link leads to no game', async () => {
+  openAt('/WhitePlayer/games/2026/12/999')
+  expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't find that game")
+})
+
+it('follows the Back and Forward buttons of the browser', async () => {
+  const user = userEvent.setup()
+  openAt('/')
+  await user.type(screen.getByLabelText('Chess.com username'), 'WhitePlayer{Enter}')
+  await user.click(await screen.findByRole('button', { name: /Lost.*Rival/ }))
+  expect(screen.getByRole('region', { name: 'Board' })).toBeVisible()
+
+  window.history.back()
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Board' })).toBeNull())
+  expect(screen.getByRole('button', { name: /Lost.*Rival/ })).toBeVisible()
+  window.history.back()
+  await waitFor(() => expect(screen.queryByRole('list', { name: 'Games' })).toBeNull())
+  window.history.go(2)
+  expect(await screen.findByRole('region', { name: 'Board' })).toBeVisible()
+})
+
+it('starts over from the title', async () => {
+  const user = await paste(exampleGame)
+  expect(window.location.pathname).toBe('/pasted-game')
+  await user.click(screen.getByRole('link', { name: 'Chess Explainer' }))
+  expect(window.location.pathname).toBe('/')
+  expect(screen.getByLabelText(/^PGN/)).toHaveValue('')
+  expect(screen.queryByRole('region', { name: 'Board' })).toBeNull()
+})
+
+it('keeps a pasted game through a refresh, but only in that tab', async () => {
+  await paste(exampleGame)
+  cleanup()
+  const { unmount } = openAt('/pasted-game')
+  expect(await screen.findByRole('region', { name: 'Board' })).toBeVisible()
+  unmount()
+  sessionStorage.clear()
+  openAt('/pasted-game')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Paste the PGN again')
+})

@@ -2,7 +2,7 @@ import { Engine, type Transport } from './engine'
 
 /** Stockfish in a web worker. `npm run engine` puts the file in public/engine. */
 export function startBrowserEngine(): Engine {
-  const worker = new Worker(new URL('engine/stockfish-19-lite-single.js', document.baseURI))
+  const worker = new Worker(`${import.meta.env.BASE_URL}engine/stockfish-19-lite-single.js`)
   const transport: Transport = {
     send: (command) => worker.postMessage(command),
     onLine: (listener) => {

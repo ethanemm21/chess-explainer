@@ -1,0 +1,41 @@
+/** The pages of the app, and the address of each one. */
+export type Route =
+  | { page: 'home' }
+  | { page: 'games'; username: string }
+  /** `month` is how chess.com files games ("2026/12"), so a link needs only one request. */
+  | { page: 'game'; username: string; month: string; id: string }
+  /** The game itself is never put in the address. It stays in the tab it was pasted in. */
+  | { page: 'pasted' }
+
+export type GameRoute = Extract<Route, { page: 'game' | 'pasted' }>
+
+export function pathOf(route: Route): string {
+  switch (route.page) {
+    case 'home':
+      return '/'
+    case 'pasted':
+      return '/pasted-game'
+    case 'games':
+      return `/${encodeURIComponent(route.username)}/games`
+    case 'game':
+      return `/${encodeURIComponent(route.username)}/games/${route.month}/${route.id}`
+  }
+}
+
+/** Anything that isn't one of our addresses leads to the first page. */
+export function parseRoute(path: string): Route {
+  if (/^\/pasted-game\/?$/.test(path)) return { page: 'pasted' }
+  const match = /^\/([^/]+)(?:\/games(?:\/(\d{4}\/\d{2})\/(\d+))?)?\/?$/.exec(path)
+  const username = match && decode(match[1]!)
+  if (!username) return { page: 'home' }
+  const [, , month, id] = match
+  return month && id ? { page: 'game', username, month, id } : { page: 'games', username }
+}
+
+function decode(text: string): string | null {
+  try {
+    return decodeURIComponent(text).trim()
+  } catch {
+    return null
+  }
+}
