@@ -23,6 +23,9 @@ export const SACRIFICE_TOLERANCE = 5
 /** ...and leaves the mover at least this much chance. */
 export const SACRIFICE_FLOOR = 45
 
+/** Your own move is as good as Stockfish's when it costs at most this much chance. */
+export const GOOD_TRY = 5
+
 /** The better line must win this many more points to count as missed material. */
 export const MISSED_POINTS = 2
 

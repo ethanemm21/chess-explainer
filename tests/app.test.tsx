@@ -175,6 +175,51 @@ it('plays a line by itself through to the explanation, and can be watched again'
   }
 }, 20_000)
 
+const square = (name: string) => document.querySelector(`[data-square="${name}"]`)!
+
+it('lets you try your own moves, shows what follows, and brings you back', async () => {
+  const user = await paste(exampleGame)
+  await user.click(square('e2'))
+  await user.click(square('e5')) // Not a legal move, so nothing happens.
+  expect(position()).toHaveTextContent('Starting position')
+
+  await user.click(square('e2'))
+  await user.click(square('e4'))
+  expect(screen.getByRole('heading', { name: 'You tried 1. e4' })).toBeVisible()
+  expect(position()).toHaveTextContent('1. e4')
+  await screen.findByText(/^(About as|Playable|This gives)/)
+
+  // The next move is Black's, and can be made by hand too.
+  await user.click(square('e7'))
+  await user.click(square('e5'))
+  expect(screen.getByRole('heading', { name: 'You tried 1... e5' })).toBeVisible()
+  await screen.findByRole('heading', { name: 'If both sides play their best moves' })
+  await user.keyboard('{ArrowRight}')
+  expect(position()).toHaveTextContent(/^2\. /)
+
+  await user.click(screen.getByRole('button', { name: /^Show 1\.\.\. .* instead$/ }))
+  expect(await screen.findByText("This is Stockfish's best move.")).toBeVisible()
+  await user.keyboard('{ArrowLeft}{ArrowLeft}')
+  expect(position()).toHaveTextContent('Starting position')
+  expect(screen.queryByRole('region', { name: 'Your move' })).toBeNull()
+})
+
+it('asks which piece a pawn becomes', async () => {
+  const user = await paste('[SetUp "1"]\n[FEN "7k/P7/8/8/8/8/8/K7 w - - 0 1"]\n\n1. Kb2 Kg7')
+  await user.click(square('a7'))
+  await user.click(square('a8'))
+  await user.click(screen.getByRole('button', { name: 'knight' }))
+  expect(position()).toHaveTextContent('1. a8=N')
+})
+
+it('shows the best move for whatever is on the board', async () => {
+  const user = await paste(exampleGame)
+  await user.click(screen.getByRole('button', { name: 'Best move' }))
+  expect(await screen.findByText(/^Best move: 1\. /)).toBeVisible()
+  await user.keyboard('{ArrowRight}')
+  expect(await screen.findByText(/^Best move: 1\.\.\. /)).toBeVisible()
+})
+
 const openAt = (path: string) => {
   window.history.replaceState(null, '', path)
   return render(<App startEngine={() => startScriptedEngine().engine} />)
@@ -184,7 +229,7 @@ it("opens a game from its link, from that player's side", async () => {
   openAt('/WhitePlayer/games/2026/12/2')
   const board = await screen.findByRole('region', { name: 'Board' })
   expect(board.querySelectorAll('.player')[0]).toHaveTextContent('Paul Morphy')
-  expect(document.title).toMatch(/^Paul Morphy vs .* - Chess Explainer$/)
+  await waitFor(() => expect(document.title).toMatch(/^Paul Morphy vs .* - Chess Explainer$/))
 
   await userEvent.click(screen.getByRole('button', { name: 'Pick a game' }))
   expect(await screen.findByRole('button', { name: /Lost.*Rival/ })).toBeVisible()

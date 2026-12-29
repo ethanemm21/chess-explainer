@@ -1,12 +1,12 @@
 import type { Color, Move } from 'chess.js'
 import { opposite } from '../chess/material'
-import { moveLabel } from '../chess/game'
+import { moveName } from '../chess/game'
 import type { Moment } from './moments'
 import { naturalReplies, type Reply } from './replies'
 
 /** A strong move to understand: why it works, whatever the other side tries. */
 export interface Idea {
-  id: 'better' | 'punish' | 'sacrifice'
+  id: 'better' | 'punish' | 'sacrifice' | 'try'
   title: string
   /** The side the idea is good for. */
   side: Color
@@ -25,7 +25,7 @@ export function ideasFor({ move, kind, before, after }: Moment): Idea[] {
     return [
       {
         id: 'sacrifice',
-        title: `Why ${name(move)} works`,
+        title: `Why ${moveName(move)} works`,
         side: move.color,
         start: move.before,
         lead: [played],
@@ -39,7 +39,7 @@ export function ideasFor({ move, kind, before, after }: Moment): Idea[] {
     const best = before.line.moves[0]
     ideas.push({
       id: 'better',
-      title: `What was better: ${name(best)}`,
+      title: `What was better: ${moveName(best)}`,
       side: move.color,
       start: move.before,
       lead: [{ move: best, source: 'stockfish' }],
@@ -51,7 +51,7 @@ export function ideasFor({ move, kind, before, after }: Moment): Idea[] {
     ideas.push({
       id: 'punish',
       // After a miss the game is often just level, so there may be nothing "wrong" to show.
-      title: kind === 'miss' ? `After ${name(move)}` : `What's wrong with ${name(move)}`,
+      title: kind === 'miss' ? `After ${moveName(move)}` : `What's wrong with ${moveName(move)}`,
       side: opposite(move.color),
       start: move.before,
       lead: [played, { move: answer, source: 'stockfish' }],
@@ -60,5 +60,3 @@ export function ideasFor({ move, kind, before, after }: Moment): Idea[] {
   }
   return kind === 'miss' ? ideas : ideas.reverse()
 }
-
-const name = (move: Move) => `${moveLabel(move)} ${move.san}`

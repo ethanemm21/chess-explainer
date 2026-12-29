@@ -42,6 +42,9 @@ export function describeOutcome({ start, moves, end, side, bestChance }: Ending)
     const prize = `${us} can force checkmate in ${count} ${count === 1 ? 'move' : 'moves'}`
     return { kind: 'checkmate', text: `${prize}.`, prize, changes: [] }
   }
+  if (end.over === 'draw') {
+    return { kind: 'fine', prize: null, text: 'The game is a draw here.', changes: [] }
+  }
   if (gain >= WON_POINTS && chance >= CLEARLY_BETTER) {
     const prize = `${us} wins ${describeWin(start, finish, side)}`
     return { kind: 'material', text: `${prize}. Stockfish scores it ${score}.`, prize, changes }

@@ -21,8 +21,8 @@ import {
 
 export interface Step extends Description {
   move: Move
-  /** Who chose it: played in the game, a reply we asked about, or Stockfish. */
-  source: 'game' | 'reply' | 'stockfish'
+  /** Who chose it: played in the game, a reply we asked about, the visitor, or Stockfish. */
+  source: 'game' | 'reply' | 'yours' | 'stockfish'
   /** Points White is ahead by after this move. */
   whiteLead: number
   /** Set when things look better for the other side than they are. */
@@ -75,7 +75,7 @@ export async function playOut(
   idea: Idea,
   context: SearchContext,
   reply?: Reply,
-  /** Steps already shown, when branching off in the middle of another line. */
+  /** Steps already shown, when branching off another line or trying a move of your own. */
   prefix: readonly Step[] = [],
 ): Promise<Line> {
   const lead: { move: Move; source: Step['source'] }[] =
@@ -98,7 +98,8 @@ export async function playOut(
     moves: all.map(({ move }) => move),
     end,
     side: idea.side,
-    bestChance: chanceFor(best, idea.side),
+    // Without a reply to judge, nobody can have picked a poor one.
+    bestChance: reply ? chanceFor(best, idea.side) : 100,
   })
 
   // Where the reply's trade is over and a beginner would count the pieces.
@@ -128,7 +129,7 @@ export async function playOut(
           : [],
     })
   }
-  return { start: idea.start, opening: lead.length - 1, end, outcome, steps }
+  return { start: all[0]!.move.before, opening: lead.length - 1, end, outcome, steps }
 }
 
 /** Natural replies, without the one the line already shows. */

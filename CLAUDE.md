@@ -35,7 +35,7 @@ npm run build      # static files in dist/
 - `src/chess/`: PGN loading, material and exchanges
 - `src/chesscom/`: chess.com API client and game list
 - `src/engine/`: UCI parser, worker client, search queue, scores
-- `src/review/`: thresholds, key moments, natural replies, lines, sentences
+- `src/review/`: thresholds, key moments, natural replies, lines, your own moves, sentences
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
@@ -86,6 +86,16 @@ A line plays by itself and ends with "Why this doesn't work for Black". Beginner
 never hide the explanation behind a button. Moving by hand pauses it, and it doesn't start by itself for people who ask
 their device for less motion. When a line wins without winning material, the ending points to another natural reply that
 does lose something, worked out by Stockfish in the background (`src/ui/useBranches.ts`).
+
+### Trying your own move
+
+Any legal move can be made on the board, for either side: in the game, at a key moment, or inside a line. `tryMove.ts` asks
+Stockfish about the positions before and after it, gives a verdict, then follows Stockfish's best play with the same
+`playOut`. The verdict shows first because the line takes longer. This line does not play by itself: the board has to hold
+still so the next move can be made by hand too. Its moves and ending are always in view, so nothing hides behind Play.
+
+"Best move" marks Stockfish's choice for whatever is on the board, with the same node count as lines so the two agree. It is
+off at first, so it doesn't give away the answer.
 
 ### Engine settings
 

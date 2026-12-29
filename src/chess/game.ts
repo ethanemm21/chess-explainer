@@ -55,6 +55,9 @@ export function moveLabel(move: Move): string {
   return move.color === 'w' ? `${number}.` : `${number}...`
 }
 
+/** "11. dxc5" or "11... Nxc5" */
+export const moveName = (move: Move) => `${moveLabel(move)} ${move.san}`
+
 export function playerName(game: Game, color: 'w' | 'b'): string {
   const name = game.headers[color === 'w' ? 'White' : 'Black']
   return name && name !== '?' ? name : color === 'w' ? 'White' : 'Black'

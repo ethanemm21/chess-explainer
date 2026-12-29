@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { moveLabel } from '../chess/game'
 import { opposite } from '../chess/material'
 import { describeLead, sideName } from '../chess/words'
 import type { Line } from '../review/line'
 import type { Reply } from '../review/replies'
+import { LineMoves } from './LineMoves'
 import { askWhatIf, type OpenLine } from './MomentPanel'
 
 const MAX_BRANCHES = 4
@@ -76,21 +76,7 @@ export function LineStory({ open, step, loading, onGo, onBranch, prepared, onLea
           </div>
         )}
       </div>
-      <ol className="line-moves" aria-label="Moves in this line">
-        {line.steps.map(({ move }, index) => (
-          <li key={index}>
-            <button
-              type="button"
-              className={index > step ? 'upcoming' : undefined}
-              aria-current={index === step ? 'step' : undefined}
-              onClick={() => onGo(index)}
-            >
-              {(move.color === 'w' || index === 0) && <small>{moveLabel(move)}</small>}
-              {move.san}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <LineMoves steps={line.steps} step={step} onGo={onGo} />
       {branches.length > 0 && (
         <div className="branches">
           <h3>Other ideas along the way</h3>
