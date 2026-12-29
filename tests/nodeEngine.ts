@@ -12,11 +12,13 @@ export function startNodeEngine(): Engine {
   const stockfish = load('lite-single', (text) => {
     for (const line of String(text).split('\n')) listener(line.trim())
   })
-  return new Engine({
-    // Sent on the next tick because this build answers before `send` returns.
-    send: (command) => void setImmediate(() => stockfish.processCommand(command)),
-    onLine: (next) => void (listener = next),
-    onError: () => {},
-    close: () => {},
-  })
+  return new Engine([
+    {
+      // Sent on the next tick because this build answers before `send` returns.
+      send: (command) => void setImmediate(() => stockfish.processCommand(command)),
+      onLine: (next) => void (listener = next),
+      onError: () => {},
+      close: () => {},
+    },
+  ])
 }

@@ -116,7 +116,7 @@ export function Review({ game, side, engine }: Props) {
     try {
       const { signal } = new AbortController()
       const shown = from.line.steps.slice(0, at + 1)
-      const line = await playOut(from.idea, { engine, signal, urgent: true }, reply, shown)
+      const line = await playOut(from.idea, { engine, signal, priority: 'now' }, reply, shown)
       showLine({ idea: from.idea, question: askWhatIf(reply), line }, from)
     } catch (problem) {
       if (!(problem instanceof EngineError)) throw problem
@@ -280,7 +280,7 @@ function useEvaluation(engine: Engine, fen: string | null): Evaluation | undefin
   useEffect(() => {
     if (!fen) return
     const { signal, abort } = abortable()
-    evaluate(engine, fen, { nodes: QUICK_NODES, urgent: true, signal }).then(
+    evaluate(engine, fen, { nodes: QUICK_NODES, priority: 'now', signal }).then(
       (evaluation) => {
         if (!signal.aborted) setScored({ fen, evaluation })
       },

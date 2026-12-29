@@ -78,11 +78,12 @@ function IdeaCard({ idea, engine, current, onShow }: IdeaCardProps) {
     const controller = new AbortController()
     const { signal } = controller
     async function prepare() {
-      const found = await repliesTo(idea, { engine, signal, urgent: true })
+      const found = await repliesTo(idea, { engine, signal, priority: 'now' })
       signal.throwIfAborted()
       setReplies(found)
       // Work the lines out ahead of time, so they open quickly.
-      for (const reply of found) await playOut(idea, { engine, signal }, reply)
+      const context = { engine, signal, priority: 'soon' as const }
+      await Promise.all(found.map((reply) => playOut(idea, context, reply)))
     }
     prepare().catch((problem: unknown) => {
       if (signal.aborted) return
@@ -96,7 +97,7 @@ function IdeaCard({ idea, engine, current, onShow }: IdeaCardProps) {
     setLoading(question)
     try {
       const { signal } = new AbortController()
-      const line = await playOut(idea, { engine, signal, urgent: true }, reply)
+      const line = await playOut(idea, { engine, signal, priority: 'now' }, reply)
       onShow({ idea, question, line })
     } catch (problem) {
       if (!(problem instanceof EngineError)) throw problem

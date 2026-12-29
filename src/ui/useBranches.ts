@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Engine } from '../engine/engine'
 import { playOut, type Line } from '../review/line'
-import { branchesOf, branchKey } from './LineStory'
+import { branchesOf, branchKey, type Branch } from './LineStory'
 import type { OpenLine } from './MomentPanel'
 
 const NONE: ReadonlyMap<string, Line> = new Map()
@@ -16,18 +16,18 @@ export function useBranches(engine: Engine, open: OpenLine | null): ReadonlyMap<
     if (!line || !idea) return
     const controller = new AbortController()
     const { signal } = controller
-    async function prepare(line: Line, idea: OpenLine['idea']) {
-      const lines = new Map<string, Line>()
-      for (const branch of branchesOf(line)) {
-        const shown = line.steps.slice(0, branch.at + 1)
-        const context = { engine, signal, urgent: true }
-        lines.set(branchKey(branch), await playOut(idea, context, branch.reply, shown))
-        signal.throwIfAborted()
-        setFound({ line, lines: new Map(lines) })
-      }
+    const context = { engine, signal, priority: 'soon' as const }
+    async function prepare(line: Line, idea: OpenLine['idea'], branch: Branch) {
+      const shown = line.steps.slice(0, branch.at + 1)
+      const prepared = await playOut(idea, context, branch.reply, shown)
+      signal.throwIfAborted()
+      setFound((now) => {
+        const others = now?.line === line ? now.lines : NONE
+        return { line, lines: new Map(others).set(branchKey(branch), prepared) }
+      })
     }
     // A failure here only means a missing hint. Opening the branch reports it properly.
-    prepare(line, idea).catch(() => {})
+    for (const branch of branchesOf(line)) prepare(line, idea, branch).catch(() => {})
     return () => controller.abort()
   }, [engine, line, idea])
 

@@ -3,7 +3,7 @@ import { materialLead, materialWonBy, passTurn, winningCaptures } from '../chess
 import type { Game } from '../chess/game'
 import type { Engine } from '../engine/engine'
 import { toUci } from '../engine/uci'
-import { chanceFor, evaluate, type Evaluation } from './analyze'
+import { chanceFor, evaluate, ignoreFailures, letPageDraw, type Evaluation } from './analyze'
 import {
   BIG_DROP,
   CONFIRM_NODES,
@@ -104,13 +104,21 @@ export async function findMoments(
     return drop >= POSSIBLE_DROP || maybeSacrifice ? [index] : []
   })
 
-  const deep = (ply: number) => evaluate(engine, game.fens[ply]!, { nodes: CONFIRM_NODES, signal })
+  // Asked for all at once, so every copy of the engine has work to do.
+  const deep = new Map<number, Promise<Evaluation>>()
+  for (const ply of candidates.flatMap((index) => [index, index + 1])) {
+    if (deep.has(ply)) continue
+    deep.set(ply, evaluate(engine, game.fens[ply]!, { nodes: CONFIRM_NODES, signal }))
+  }
+  ignoreFailures(deep.values())
   const moments: Moment[] = []
   for (const [done, index] of candidates.entries()) {
     onProgress({ done, total: candidates.length, moments: [...moments] })
+    // Remembered answers arrive all at once. Let the page draw in between.
+    await letPageDraw()
     const move = game.moves[index]!
-    const before = await deep(index)
-    const after = await deep(index + 1)
+    const before = await deep.get(index)!
+    const after = await deep.get(index + 1)!
     signal.throwIfAborted()
     const drop = dropFor(move, before, after)
     const chance = chanceFor(after, move.color)

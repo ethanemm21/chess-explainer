@@ -1,3 +1,4 @@
+import { NOTHING_SAVED, type SearchStore } from './store'
 import { parseInfo, type EngineLine } from './uci'
 
 /** Anything that speaks UCI: a web worker in the browser, a module in the tests. */
@@ -12,13 +13,16 @@ export class EngineError extends Error {
   override name = 'EngineError'
 }
 
+export type Priority = 'now' | 'soon' | 'background'
+const URGENCY: Record<Priority, number> = { now: 2, soon: 1, background: 0 }
+
 export interface SearchOptions {
   /** How much work to do. A fixed amount (not time) gives the same answer on any device. */
   nodes: number
   /** Only consider these moves, written like "e8d7". */
   only?: readonly string[]
-  /** Jump ahead of waiting background searches. */
-  urgent?: boolean
+  /** "now" is for what someone is waiting for, "soon" for what they may ask for next. */
+  priority?: Priority
   signal?: AbortSignal
 }
 
@@ -30,21 +34,24 @@ interface Job {
   reject: (reason: unknown) => void
 }
 
-/** Runs one search at a time and remembers the answers. */
+/**
+ * Answers searches with one or more copies of Stockfish, each doing one at a
+ * time, and remembers the answers. Every search starts fresh, so it doesn't
+ * matter which copy does it.
+ */
 export class Engine {
   private readonly done = new Map<string, EngineLine>()
+  private readonly running = new Set<string>()
+  private readonly idle: Copy[]
+  private working = 0
   private queue: Job[] = []
-  private busy = false
   private failure: EngineError | null = null
-  private listener: ((line: string) => void) | null = null
-  private failWait: ((error: EngineError) => void) | null = null
-  private started: Promise<unknown> | null = null
 
-  constructor(private readonly transport: Transport) {
-    transport.onLine((line) => this.listener?.(line))
-    transport.onError(() =>
-      this.fail(new EngineError("The chess engine couldn't start. Reload the page to try again.")),
-    )
+  constructor(
+    transports: readonly Transport[],
+    private readonly saved: SearchStore = NOTHING_SAVED,
+  ) {
+    this.idle = transports.map((transport) => new Copy(transport, () => this.onCrash()))
   }
 
   /** The position must have at least one legal move. */
@@ -54,45 +61,115 @@ export class Engine {
     return new Promise((resolve, reject) => {
       if (this.failure) return reject(this.failure)
       const job: Job = { key, fen, options: { ...options, only }, resolve, reject }
-      if (options.urgent) {
-        const firstWaiting = this.queue.findIndex((other) => !other.options.urgent)
-        this.queue.splice(firstWaiting === -1 ? this.queue.length : firstWaiting, 0, job)
-      } else {
-        this.queue.push(job)
-      }
-      void this.work()
+      const place = this.queue.findIndex((other) => urgency(other) < urgency(job))
+      this.queue.splice(place === -1 ? this.queue.length : place, 0, job)
+      this.work()
     })
   }
 
   close() {
     this.fail(new EngineError('The chess engine was closed.'))
-    this.transport.close()
+    for (const copy of this.idle.splice(0)) copy.close()
+  }
+
+  private onCrash() {
+    const left = this.idle.filter((copy) => !copy.crashed)
+    this.idle.splice(0, this.idle.length, ...left)
+    // Copies that are busy notice by themselves, in `run`.
+    if (left.length + this.working === 0) this.failToStart()
+  }
+
+  private failToStart() {
+    this.fail(new EngineError("The chess engine couldn't start. Reload the page to try again."))
   }
 
   private fail(error: EngineError) {
     this.failure ??= error
-    this.failWait?.(this.failure)
     for (const job of this.queue.splice(0)) job.reject(this.failure)
   }
 
-  private async work() {
-    if (this.busy) return
-    this.busy = true
-    for (let job = this.queue.shift(); job; job = this.queue.shift()) {
+  /** Hands out waiting searches, most urgent first, until every copy is busy. */
+  private work() {
+    for (let index = 0; index < this.queue.length;) {
+      const job = this.queue[index]!
       const { signal } = job.options
-      try {
-        signal?.throwIfAborted()
-        const line = this.done.get(job.key) ?? (await this.run(job))
-        this.done.set(job.key, line)
-        job.resolve(line)
-      } catch (error) {
-        job.reject(error)
+      const known = this.done.get(job.key)
+      if (signal?.aborted || known) {
+        this.queue.splice(index, 1)
+        if (signal?.aborted) job.reject(signal.reason)
+        else job.resolve(known!)
+      } else if (this.running.has(job.key)) {
+        index++ // Its answer is already on the way.
+      } else {
+        const copy = this.idle.shift()
+        if (!copy) return
+        this.queue.splice(index, 1)
+        void this.run(copy, job)
       }
     }
-    this.busy = false
   }
 
-  private async run({ fen, options: { nodes, only, signal } }: Job): Promise<EngineLine> {
+  private async run(copy: Copy, job: Job) {
+    const { key, fen, options } = job
+    this.running.add(key)
+    this.working++
+    try {
+      const saved = await this.saved.get(key)
+      let line = saved === null ? null : parseInfo(saved, fen)
+      if (!line) {
+        const answer = await copy.search(fen, options)
+        line = answer.line
+        this.saved.put(key, answer.text)
+      }
+      this.done.set(key, line)
+      job.resolve(line)
+    } catch (error) {
+      // Another copy can still do it. If there is none, `fail` below rejects it.
+      if (error instanceof CrashError && !this.failure) this.queue.unshift(job)
+      else job.reject(this.failure ?? error)
+    }
+    this.running.delete(key)
+    this.working--
+    if (this.failure) return copy.close()
+    if (!copy.crashed) this.idle.push(copy)
+    if (this.idle.length + this.working === 0) this.failToStart()
+    else this.work()
+  }
+}
+
+const urgency = ({ options }: Job) => URGENCY[options.priority ?? 'background']
+
+class CrashError extends Error {}
+
+/** One running Stockfish. */
+class Copy {
+  crashed = false
+  private listener: ((line: string) => void) | null = null
+  private onCrash: (() => void) | null = null
+  private started: Promise<void> | null = null
+
+  constructor(
+    private readonly transport: Transport,
+    reportCrash: () => void,
+  ) {
+    transport.onLine((line) => this.listener?.(line))
+    transport.onError(() => {
+      if (this.crashed) return
+      this.crashed = true
+      transport.close()
+      this.onCrash?.()
+      reportCrash()
+    })
+  }
+
+  close() {
+    this.transport.close()
+  }
+
+  async search(
+    fen: string,
+    { nodes, only, signal }: SearchOptions,
+  ): Promise<{ line: EngineLine; text: string }> {
     this.started ??= this.ask('uci', (line) => line === 'uciok')
     await this.started
     // Forget the last search, so an answer never depends on what came before it.
@@ -100,33 +177,37 @@ export class Engine {
     await this.ask('isready', (line) => line === 'readyok')
     signal?.throwIfAborted()
 
-    let latest: EngineLine | null = null
+    const heard: string[] = []
     const stop = () => this.transport.send('stop')
     signal?.addEventListener('abort', stop)
     try {
       this.transport.send(`position fen ${fen}`)
       await this.ask(`go nodes ${nodes}${only ? ` searchmoves ${only.join(' ')}` : ''}`, (line) => {
         if (line.startsWith('bestmove')) return true
-        latest = parseInfo(line, fen) ?? latest
+        heard.push(line)
         return false
       })
     } finally {
       signal?.removeEventListener('abort', stop)
     }
     signal?.throwIfAborted() // A stopped search is unfinished, so don't use it.
-    if (!latest) throw new EngineError('The chess engine gave no answer for this position.')
-    return latest
+    // Only the last finished result counts. Reading them all would slow the page down.
+    for (const text of heard.reverse()) {
+      const line = parseInfo(text, fen)
+      if (line) return { line, text }
+    }
+    throw new EngineError('The chess engine gave no answer for this position.')
   }
 
   /** Sends a command, then waits for the reply that satisfies `isLast`. */
   private ask(command: string, isLast: (line: string) => boolean): Promise<void> {
     return new Promise((resolve, reject) => {
-      if (this.failure) return reject(this.failure)
-      this.failWait = reject
+      if (this.crashed) return reject(new CrashError())
+      this.onCrash = () => reject(new CrashError())
       this.listener = (line) => {
         if (!isLast(line)) return
         this.listener = null
-        this.failWait = null
+        this.onCrash = null
         resolve()
       }
       this.transport.send(command)

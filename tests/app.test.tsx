@@ -104,7 +104,7 @@ it('says so when the engine cannot start', async () => {
 it('opens a key moment, plays a "what if" line, and returns to the game', async () => {
   const user = userEvent.setup()
   const beforeG3 = loadGame(exampleGame).fens[20]!
-  const { engine } = startScriptedEngine({ [beforeG3]: { cp: 400, move: 'd4c5' } })
+  const { engine } = startScriptedEngine({ answers: { [beforeG3]: { cp: 400, move: 'd4c5' } } })
   render(<App startEngine={() => engine} />)
   await user.click(screen.getByLabelText(/^PGN/))
   await user.paste(exampleGame)
@@ -144,7 +144,7 @@ it('plays a line by itself through to the explanation, and can be watched again'
   try {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     const beforeG3 = loadGame(exampleGame).fens[20]!
-    const { engine } = startScriptedEngine({ [beforeG3]: { cp: 400, move: 'd4c5' } })
+    const { engine } = startScriptedEngine({ answers: { [beforeG3]: { cp: 400, move: 'd4c5' } } })
     render(<App startEngine={() => engine} />)
     await user.click(screen.getByLabelText(/^PGN/))
     await user.paste(exampleGame)
@@ -155,6 +155,8 @@ it('plays a line by itself through to the explanation, and can be watched again'
     )
     const pause = await screen.findByRole('button', { name: 'Pause' })
     expect(position()).toHaveTextContent('11. dxc5')
+    // Let the page start its timer before the clock jumps ahead.
+    await act(async () => {})
 
     const nextMove = () => act(() => vi.advanceTimersByTime(8000))
     nextMove()

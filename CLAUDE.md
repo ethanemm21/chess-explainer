@@ -92,6 +92,17 @@ does lose something, worked out by Stockfish in the background (`src/ui/useBranc
 Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first
 pass, 300k to confirm moments, 500k for lines. Lines were compared at 300k, 500k and 800k: 300k gave weaker endings.
 
+Several copies of Stockfish share one queue (`src/engine/engine.ts`): one fewer than the device has cores, at most 4, or 2
+on touch devices. It doesn't matter which copy answers, because each search starts fresh. Ask for independent searches all
+at once so every copy has work.
+
+`src/engine/store.ts` keeps Stockfish's own text for each search in IndexedDB, on the device only. It always goes back
+through the UCI parser. Moments and sentences are not saved, so changes to them reach games that were already reviewed.
+`ENGINE_VERSION` must match the installed Stockfish; a test checks this.
+
+Material counting and sentences run on the page itself. Avoid listing every legal move with chess.js there, because that is
+slow enough to freeze the page.
+
 Changing a node count or threshold can change the lines. Reread them for `example-game.pgn` and don't only fix the tests.
 
 ## Addresses

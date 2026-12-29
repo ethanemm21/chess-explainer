@@ -1,10 +1,10 @@
 import { Chess, type Move } from 'chess.js'
 import { materialLead, nextThreats, opposite, winningCaptures } from '../chess/material'
 import { sideName } from '../chess/words'
-import type { Engine } from '../engine/engine'
+import type { Engine, Priority } from '../engine/engine'
 import { winChance } from '../engine/score'
 import { toUci, type EngineLine } from '../engine/uci'
-import { chanceFor, evaluate, type Evaluation } from './analyze'
+import { chanceFor, evaluate, letPageDraw, type Evaluation } from './analyze'
 import type { Idea } from './ideas'
 import { describeOutcome, type Outcome } from './outcome'
 import { naturalReplies, type Reply } from './replies'
@@ -44,7 +44,7 @@ export interface Line {
 export interface SearchContext {
   engine: Engine
   signal: AbortSignal
-  urgent?: boolean
+  priority?: Priority
 }
 
 /**
@@ -63,8 +63,8 @@ export async function repliesTo(idea: Idea, context: SearchContext): Promise<Rep
 const includes = ({ moves }: Reply, move: Move) =>
   moves.some((option) => toUci(option) === toUci(move))
 
-const bestFrom = (fen: string, { engine, signal, urgent }: SearchContext) =>
-  evaluate(engine, fen, { nodes: LINE_NODES, signal, urgent })
+const bestFrom = (fen: string, { engine, signal, priority }: SearchContext) =>
+  evaluate(engine, fen, { nodes: LINE_NODES, signal, priority })
 
 /**
  * Plays out an idea against one reply. The other side's first move is limited
@@ -111,27 +111,24 @@ export async function playOut(
     settled++
   }
 
-  return {
-    start: idea.start,
-    opening: lead.length - 1,
-    end,
-    outcome,
-    steps: all.map(({ move, source }, index) => {
-      const next = all[index + 1]?.move
-      return {
-        move,
-        source,
-        ...describeMove(move, all[index - 1]?.move),
-        whiteLead: materialLead(move.after, 'w'),
-        note: index === settled && index < all.length - 1 ? surfaceView(move, idea, outcome) : null,
-        // One level deep: a branch doesn't branch again.
-        branches:
-          prefix.length === 0 && index >= lead.length && move.color === idea.side && next
-            ? otherReplies(move, next)
-            : [],
-      }
-    }),
+  const steps: Step[] = []
+  for (const [index, { move, source }] of all.entries()) {
+    await letPageDraw()
+    const next = all[index + 1]?.move
+    steps.push({
+      move,
+      source,
+      ...describeMove(move, all[index - 1]?.move),
+      whiteLead: materialLead(move.after, 'w'),
+      note: index === settled && index < all.length - 1 ? surfaceView(move, idea, outcome) : null,
+      // One level deep: a branch doesn't branch again.
+      branches:
+        prefix.length === 0 && index >= lead.length && move.color === idea.side && next
+          ? otherReplies(move, next)
+          : [],
+    })
   }
+  return { start: idea.start, opening: lead.length - 1, end, outcome, steps }
 }
 
 /** Natural replies, without the one the line already shows. */
@@ -152,7 +149,7 @@ function surfaceView(move: Move, idea: Idea, outcome: Outcome): string | null {
 async function follow(
   idea: Idea,
   fen: string,
-  { engine, signal, urgent }: SearchContext,
+  { engine, signal, priority }: SearchContext,
   reply?: Reply,
 ) {
   const startLead = materialLead(idea.start, idea.side)
@@ -172,7 +169,7 @@ async function follow(
         nodes: LINE_NODES,
         only: played.length === 0 ? reply?.moves.map(toUci) : undefined,
         signal,
-        urgent,
+        priority,
       })
       const toMate = latest.score.type === 'mate'
       ahead = latest.moves.slice(0, toMate ? undefined : TRUSTED_MOVES)
@@ -200,7 +197,7 @@ async function follow(
   if (calm !== null && !over && !(wonMaterial && nothingToTake(finish()))) {
     moves = played.slice(0, calm)
   }
-  return { moves, end: await evaluate(engine, finish(), { nodes: LINE_NODES, signal, urgent }) }
+  return { moves, end: await evaluate(engine, finish(), { nodes: LINE_NODES, signal, priority }) }
 }
 
 const nothingToTake = (fen: string) =>
