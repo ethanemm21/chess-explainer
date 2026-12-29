@@ -98,7 +98,7 @@ Changing a node count or threshold can change the lines. Reread them for `exampl
 
 Cloudflare builds and publishes every push to `main`, so run all tests before pushing there. It is set up in the owner's
 Cloudflare dashboard as a Worker that only serves static files: build command `npm run build`, deploy command
-`npx wrangler deploy`. There is no Wrangler config in the repo. Cloudflare creates one during each build.
+`npx wrangler deploy`. `wrangler.jsonc` holds the settings. Without it, Cloudflare guesses them on every build.
 
 ## Later versions
 

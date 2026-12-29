@@ -1,0 +1,6 @@
+{
+  // Cloudflare serves the built files as they are. The name must match the one in the dashboard.
+  "name": "chess-explainer",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./dist" }
+}
