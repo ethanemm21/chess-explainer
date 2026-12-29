@@ -94,6 +94,12 @@ pass, 300k to confirm moments, 500k for lines. Lines were compared at 300k, 500k
 
 Changing a node count or threshold can change the lines. Reread them for `example-game.pgn` and don't only fix the tests.
 
+## Hosting
+
+Cloudflare builds and publishes every push to `main`, so run all tests before pushing there. It is set up in the owner's
+Cloudflare dashboard as a Worker that only serves static files: build command `npm run build`, deploy command
+`npx wrangler deploy`. There is no Wrangler config in the repo. Cloudflare creates one during each build.
+
 ## Later versions
 
-Hosting (GitHub Pages or Cloudflare Pages) and automatic deployment, AI wording, screenshots, Lichess lookup.
+AI wording, screenshots, Lichess lookup.
