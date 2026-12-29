@@ -1,5 +1,7 @@
 # Chess Explainer
 
+**Try it: https://chess-explainer.ethanemm.workers.dev**
+
 Explains chess game reviews to beginners. It answers the question you actually have: *"but what if they just take it?"*
 
 1. Find a game by chess.com username, or paste a PGN.
