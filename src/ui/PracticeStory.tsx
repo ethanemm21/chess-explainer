@@ -11,6 +11,8 @@ interface Props {
   title: string
   /** The title once the round is over, when it no longer gives anything away. */
   ending?: string
+  /** A short note that stays in view during the round. */
+  note?: string
   /** Moves the visitor played here in their own games. */
   playedBefore?: readonly string[]
   /** What else to say at the end. */
@@ -21,17 +23,17 @@ interface Props {
 
 /** Tells what is going on in a practice round: the question, why a move is wrong, or how it ended. */
 export function PracticeStory(props: Props) {
-  const { practice, title, ending = title, playedBefore = [], about, children } = props
+  const { practice, title, note, ending = title, playedBefore = [], about, children } = props
   return (
     <section className="card story" aria-label="Practice">
       {practice.why ? (
         <Why practice={practice} />
       ) : practice.over ? (
-        <Finished practice={practice} title={ending} about={about}>
+        <Finished practice={practice} title={ending} note={note} about={about}>
           {children}
         </Finished>
       ) : (
-        <Question practice={practice} title={title} playedBefore={playedBefore} />
+        <Question practice={practice} title={title} note={note} playedBefore={playedBefore} />
       )}
     </section>
   )
@@ -40,16 +42,18 @@ export function PracticeStory(props: Props) {
 interface QuestionProps {
   practice: Practice
   title: string
+  note?: string
   playedBefore: readonly string[]
 }
 
-function Question({ practice, title, playedBefore }: QuestionProps) {
+function Question({ practice, title, note, playedBefore }: QuestionProps) {
   const { tried, error, hinted, question, judging, accepted } = practice
   const { played } = practice.round!
   const mistake = tried?.feedback && tried.feedback.kind !== 'good'
   return (
     <>
       <h2>{title}</h2>
+      {note && <p className="status">{note}</p>}
       <div className="telling" aria-live="polite">
         <p className="sentence">
           {judging || accepted ? `You played ${tried!.move.san}.` : prompt(practice)}
@@ -113,12 +117,12 @@ function prompt({ round, turn }: Practice): string {
 
 /** Stockfish's answer to a mistake. */
 function Why({ practice }: { practice: Practice }) {
-  const { why, watching, tried } = practice
+  const { why, watching, over } = practice
   const { steps, opening, outcome } = why!
   const { text, whiteLead } = steps[watching!]!
   return (
     <>
-      <h2>What happens after {moveName(tried!.move)}</h2>
+      <h2>{practice.watchingTitle}</h2>
       <div className="telling" aria-live="polite">
         <p className="sentence">{text}</p>
         <p className="material">{describeLead(whiteLead)}.</p>
@@ -130,7 +134,7 @@ function Why({ practice }: { practice: Practice }) {
       />
       <p className="outcome-text">{outcome.text}</p>
       <button type="button" className="show-better" onClick={practice.leaveWhy}>
-        ← Back to the question
+        {over ? '← Back' : '← Back to the question'}
       </button>
     </>
   )
@@ -139,12 +143,13 @@ function Why({ practice }: { practice: Practice }) {
 interface FinishedProps {
   practice: Practice
   title: string
+  note?: string
   about: ReactNode
   /** What to do next. */
   children: ReactNode
 }
 
-function Finished({ practice, title, about, children }: FinishedProps) {
+function Finished({ practice, title, note, about, children }: FinishedProps) {
   const { round, looking } = practice
   const { drill, played, slips } = round!
   const { outcome } = drill.line
@@ -152,6 +157,7 @@ function Finished({ practice, title, about, children }: FinishedProps) {
   return (
     <>
       <h2>{title}</h2>
+      {note && <p className="status">{note}</p>}
       <div aria-live="polite">
         {again.length === 0 ? (
           <p className="verdict good">

@@ -1,9 +1,18 @@
 import { Chess } from 'chess.js'
 import { expect, it } from 'vitest'
 import type { GameSummary } from '../src/chesscom/games'
-import { loadOpening } from '../src/openings/load'
 import { advance, feedbackOn, startRound, turnOf } from '../src/openings/practice'
-import { drillAfter, drillFor, groupFinds, lookBack, searchGame } from '../src/practice/ownGames'
+import { loadBook } from '../src/openings/book'
+import {
+  betterMoves,
+  drillAfter,
+  drillFor,
+  groupFinds,
+  lookBack,
+  readGame,
+  searchGame,
+  type BetterMove,
+} from '../src/practice/ownGames'
 import { attempt, judge } from '../src/review/tryMove'
 import { exampleGame } from './fixtures'
 import { startNodeEngine } from './nodeEngine'
@@ -26,7 +35,7 @@ const game: GameSummary = {
 }
 
 it('makes an exercise of 11. g3 in the example game', async () => {
-  const finds = await searchGame(engine, game, signal)
+  const finds = await searchGame(engine, readGame(game, await loadBook())!, signal)
   const spots = groupFinds(finds)
   const spot = spots.find(({ finds }) => finds[0].played.san === 'g3')!
   expect(finds.every(({ played }) => played.color === 'w')).toBe(true)
@@ -56,10 +65,17 @@ it('makes an exercise of 11. g3 in the example game', async () => {
     return move.after
   }, steps[0]!.move.before)
 
-  const { opening } = spot.finds[0]
-  const lines = opening ? (await loadOpening(opening.slug)).lines : []
-  const lookback = await lookBack(spot, round.played, lines, true, context)
-  expect(lookback.theirs).toMatch(/^Black's 10\.\.\. \S+ was a mistake, and you used it\./)
+  const lookback = await lookBack(spot, round.played, true, context)
+  expect(lookback.theirs).toBe("Black's 10... c5 was a mistake, and you used it.")
   expect(lookback.verdict).toMatch(/^This gives a lot away\. dxc5 scores \+/)
   expect(lookback.line.steps[20]!.move.san).toBe('g3')
+
+  // The better moves, each with a line that starts with it.
+  const better: BetterMove[] = []
+  await betterMoves(round.played, context, (found) => better.push(found))
+  expect(better.map(({ move }) => move.san)).toEqual(['dxc5', 'e4'])
+  for (const { move, score, line } of better) {
+    expect(line.steps[20]!.move.san).toBe(move.san)
+    expect(score).toMatch(/^\+\d\.\d$/)
+  }
 }, 60_000)

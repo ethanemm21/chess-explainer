@@ -10,6 +10,10 @@ export const PIECE_NAMES: Record<PieceSymbol, string> = {
   k: 'king',
 }
 
+/** "1 game" or "3 games" */
+export const count = (number: number, thing: string) =>
+  `${number} ${thing}${number === 1 ? '' : 's'}`
+
 export const sideName = (color: Color) => (color === 'w' ? 'White' : 'Black')
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']

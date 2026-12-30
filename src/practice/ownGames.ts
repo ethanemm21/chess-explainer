@@ -1,15 +1,19 @@
-import type { Color, Move } from 'chess.js'
+import { Chess, type Color, type Move } from 'chess.js'
 import { loadGame, moveName, PgnError, type Game } from '../chess/game'
 import { sideName } from '../chess/words'
 import type { PlayerGames } from '../chesscom/client'
 import type { GameSummary } from '../chesscom/games'
 import type { Engine } from '../engine/engine'
-import type { Opening } from '../openings/catalog'
-import type { LineData } from '../openings/data'
-import { openingOf } from '../openings/identify'
-import { replay } from '../openings/lines'
+import { toUci } from '../engine/uci'
+import { familyOf, followBook, type Book, type Family } from '../openings/book'
 import type { Drill } from '../openings/practice'
-import { chanceFor, evaluate, evaluateGame, letPageDraw } from '../review/analyze'
+import {
+  chanceFor,
+  describeEvaluation,
+  evaluate,
+  evaluateGame,
+  letPageDraw,
+} from '../review/analyze'
 import { playOut, type Line, type SearchContext, type Step } from '../review/line'
 import { findMoments } from '../review/moments'
 import { BIG_DROP, GOOD_TRY, LINE_NODES, OWN_FLOOR } from '../review/thresholds'
@@ -21,13 +25,25 @@ const OPENING_PLIES = 24
 const MOST_PER_GAME = 2
 /** The most moves asked in one exercise. */
 const QUESTIONS = 3
+/** The most better moves shown afterwards. */
+const MOST_BETTER = 3
 /** Don't walk through years of games when nothing fits. */
-const MOST_MONTHS = 6
+const MOST_MONTHS = 12
+
+/** The opening of one of the player's games. */
+export interface OwnGame {
+  summary: GameSummary
+  /** The first moves only. */
+  game: Game
+  family: Family
+  variation: string | null
+  /** The first move outside the book, by either side. Null when the book ended first. */
+  left: Move | null
+}
 
 /** One place in one game where the player's own move gave a lot away. */
 export interface Find {
-  summary: GameSummary
-  opening: Opening | null
+  own: OwnGame
   /** From the start of the game up to the other side's move before it. */
   lead: readonly Move[]
   played: Move
@@ -80,18 +96,13 @@ export async function fillSupply(supply: Supply, count: number, signal: AbortSig
 /** Whether there may be older games that haven't been picked yet. */
 export const hasOlder = ({ player, waiting }: Supply) => player.hasMore || waiting.length > 0
 
-/** Looks through the opening of a game for moves of the player that gave a lot away. */
-export async function searchGame(
-  engine: Engine,
-  summary: GameSummary,
-  signal: AbortSignal,
-): Promise<Find[]> {
-  await letPageDraw()
+/** Null for a game that can't be read, such as one that ended before the first move. */
+export function readGame(summary: GameSummary, book: Book): OwnGame | null {
   let whole: Game
   try {
     whole = loadGame(summary.pgn)
   } catch (problem) {
-    if (problem instanceof PgnError) return [] // Such as a game that ended before the first move.
+    if (problem instanceof PgnError) return null
     throw problem
   }
   const game: Game = {
@@ -99,16 +110,33 @@ export async function searchGame(
     fens: whole.fens.slice(0, OPENING_PLIES + 1),
     moves: whole.moves.slice(0, OPENING_PLIES),
   }
+  const story = followBook(book, game.moves)
+  return {
+    summary,
+    game,
+    family: familyOf(story),
+    variation: story.variation,
+    left: story.left,
+  }
+}
+
+/** Looks through the opening of a game for moves of the player that gave a lot away. */
+export async function searchGame(
+  engine: Engine,
+  own: OwnGame,
+  signal: AbortSignal,
+): Promise<Find[]> {
+  await letPageDraw()
+  const { game, summary } = own
   const quick = await evaluateGame(engine, game, () => {}, signal)
   const moments = await findMoments(engine, game, quick, () => {}, signal, summary.color)
-  const opening = openingOf(game)
   const finds: Find[] = []
   for (const { kind, index, move } of moments) {
     if (finds.length === MOST_PER_GAME) break
     // Before the first move there is nothing of the other side to answer.
     if (kind === 'sacrifice' || index === 0) continue
     if (!(await isWorthPracticing(engine, move, signal))) continue
-    finds.push({ summary, opening, lead: game.moves.slice(0, index), played: move })
+    finds.push({ own, lead: game.moves.slice(0, index), played: move })
   }
   return finds
 }
@@ -131,13 +159,13 @@ export function groupFinds(finds: readonly Find[]): Spot[] {
   const spots = new Map<string, [Find, ...Find[]]>()
   const newestFirst = [...finds].sort((a, b) => endOf(b) - endOf(a))
   for (const find of newestFirst) {
-    const id = find.played.before.split(' ').slice(0, 4).join(' ')
+    const id = positionOf(find.played.before)
     const same = spots.get(id)
     // Going back to a position in one game doesn't make it two games.
     if (!same) spots.set(id, [find])
-    else if (same.every(({ summary }) => summary.id !== find.summary.id)) same.push(find)
+    else if (same.every(({ own }) => own.summary.id !== find.own.summary.id)) same.push(find)
   }
-  const wasWon = ({ finds }: Spot) => finds.every(({ summary }) => summary.outcome === 'win')
+  const wasWon = ({ finds }: Spot) => finds.every(({ own }) => own.summary.outcome === 'win')
   return [...spots]
     .map(([id, finds]): Spot => ({ id, side: finds[0].played.color, finds }))
     .sort(
@@ -148,19 +176,71 @@ export function groupFinds(finds: readonly Find[]): Spot[] {
     )
 }
 
-const endOf = ({ summary }: Find) => summary.endedAt.getTime()
+const endOf = ({ own }: Find) => own.summary.endedAt.getTime()
 
-/** Spots of the same opening and side together. The groups follow their first spot. */
-export function byOpening(spots: readonly Spot[]): { title: string; spots: Spot[] }[] {
-  const groups = new Map<string, Spot[]>()
-  for (const spot of spots) {
-    const title = `${nameOf(spot)}, you played ${sideName(spot.side)}`
-    groups.set(title, [...(groups.get(title) ?? []), spot])
-  }
-  return [...groups].map(([title, spots]) => ({ title, spots }))
+/** The games of one opening, played with one side. */
+export interface Group {
+  family: Family
+  side: Color
+  /** Newest first. */
+  games: OwnGame[]
 }
 
-export const nameOf = ({ finds }: Spot) => finds[0].opening?.name ?? 'Other openings'
+/** The openings of these games, the one played most first. */
+export function byOpening(games: readonly OwnGame[]): Group[] {
+  const groups = new Map<string, Group>()
+  for (const own of games) {
+    const { family, summary } = own
+    const key = `${family.slug} ${summary.color}`
+    const group = groups.get(key) ?? { family, side: summary.color, games: [] }
+    group.games.push(own)
+    groups.set(key, group)
+  }
+  return [...groups.values()].sort((a, b) => b.games.length - a.games.length)
+}
+
+/** Games that went the same way: the other side left the book with one move, the player did, or nobody. */
+export interface Branch {
+  by: 'them' | 'you' | 'nobody'
+  /** The move of the other side. */
+  left: Move | null
+  games: OwnGame[]
+}
+
+/** The most common way first. The other side's moves come before the player's own. */
+export function byBranch(games: readonly OwnGame[]): Branch[] {
+  const branches = new Map<string, Branch>()
+  for (const own of games) {
+    const by = whoLeft(own)
+    const left = by === 'them' ? own.left : null
+    const key = left ? positionOf(left.after) : by
+    const branch = branches.get(key) ?? { by, left, games: [] }
+    branch.games.push(own)
+    branches.set(key, branch)
+  }
+  const order = { them: 0, you: 1, nobody: 2 }
+  return [...branches.values()].sort(
+    (a, b) => order[a.by] - order[b.by] || b.games.length - a.games.length,
+  )
+}
+
+export function whoLeft({ left, summary }: OwnGame): Branch['by'] {
+  if (!left) return 'nobody'
+  return left.color === summary.color ? 'you' : 'them'
+}
+
+/**
+ * Where the book ended, as far as it had when the question comes up. The move
+ * to find may be the very one that left the book, and that would give it away.
+ */
+export function aboutBook({ finds }: Spot): string {
+  const { own, lead } = finds[0]
+  const { left } = own
+  if (!left) return 'Nobody left the book before it ended.'
+  if (lead.every(({ after }) => after !== left.after)) return "You're both still in the book here."
+  const who = whoLeft(own) === 'you' ? 'You' : sideName(left.color)
+  return `${who} left the book with ${moveName(left)}.`
+}
 
 /** The move the other side played just before the question. */
 export const theirMove = ({ finds }: Spot) => finds[0].lead.at(-1)!
@@ -207,34 +287,60 @@ export interface Lookback {
   line: Line
 }
 
-/** `lines` are the ones on the opening's page, if there is one. `clean` is a round without a slip. */
+/** `clean` is a round without a slip. */
 export async function lookBack(
   spot: Spot,
   steps: readonly Step[],
-  lines: readonly LineData[],
   clean: boolean,
   context: SearchContext,
 ): Promise<Lookback> {
-  const { played, opening, lead } = spot.finds[0]
   const their = theirMove(spot)
   const options = { nodes: LINE_NODES, signal: context.signal, priority: context.priority }
-  const tried = attempt(played, steps, 'game')
+  const tried = attempt(spot.finds[0].played, steps, 'game')
   const [had, has, judgement] = await Promise.all([
     evaluate(context.engine, their.before, options),
     evaluate(context.engine, their.after, options),
     judge(tried, context),
   ])
   const gift = chanceFor(has, spot.side) - chanceFor(had, spot.side)
-  const left = opening && leftWith(lead, opening, lines)
-  const sentences = [aboutTheirs(their, gift, clean)]
-  if (left) {
-    const move = left === their ? 'that move' : moveName(left)
-    sentences.push(`${sideName(their.color)} left our lines for the ${opening.name} with ${move}.`)
-  }
   return {
-    theirs: sentences.join(' '),
+    theirs: aboutTheirs(their, gift, clean),
     verdict: judgement.verdict.text,
     line: await goOn(tried, judgement, context),
+  }
+}
+
+/** A move that would have been right, and how the game goes on after it. */
+export interface BetterMove {
+  move: Move
+  score: string
+  line: Line
+}
+
+/**
+ * The best moves instead of the one played, Stockfish's own choice first. For
+ * the next one, Stockfish may choose among the moves that are left. Stops at
+ * the first one that the exercise wouldn't call right.
+ */
+export async function betterMoves(
+  steps: readonly Step[],
+  context: SearchContext,
+  onFound: (found: BetterMove) => void,
+) {
+  const { after: fen } = steps.at(-1)!.move
+  const { engine, signal, priority } = context
+  let left = new Chess(fen).moves({ verbose: true }).map(toUci)
+  for (let count = 0; count < MOST_BETTER && left.length > 0; count++) {
+    const only = count === 0 ? undefined : left
+    const choice = await engine.search(fen, { nodes: LINE_NODES, only, signal, priority })
+    const move = choice.moves[0]
+    const tried = attempt(move, steps, 'stockfish')
+    const judgement = await judge(tried, context)
+    if (judgement.verdict.kind !== 'best' && judgement.verdict.kind !== 'good') return
+    const line = await goOn(tried, judgement, context)
+    signal.throwIfAborted()
+    onFound({ move, score: describeEvaluation(judgement.after), line })
+    left = left.filter((other) => other !== toUci(move))
   }
 }
 
@@ -246,21 +352,5 @@ export function aboutTheirs(their: Move, gift: number, clean: boolean): string {
   return `${name} was not a mistake. This was about finding a good move of your own.`
 }
 
-/** The first move with which the other side left the lines on the opening's page. */
-export function leftWith(
-  lead: readonly Move[],
-  opening: Opening,
-  lines: readonly LineData[],
-): Move | null {
-  const them = lead.at(-1)!.color
-  const known = new Set(
-    lines.flatMap(({ moves }) => replay(moves).map((move) => keyOf(move.after))),
-  )
-  const reached = replay(opening.moves).at(-1)!
-  const from = lead.findIndex((move) => keyOf(move.after) === keyOf(reached.after))
-  if (from === -1) return null
-  const off = lead.slice(from + 1).find((move) => !known.has(keyOf(move.after)))
-  return off?.color === them ? off : null
-}
-
-const keyOf = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+/** The position itself, without the move counters. */
+const positionOf = (fen: string) => fen.split(' ').slice(0, 4).join(' ')

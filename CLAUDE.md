@@ -40,8 +40,8 @@ npm run build      # static files in dist/
 - `src/chesscom/`: chess.com API client and game list
 - `src/engine/`: UCI parser, worker client, search queue, scores
 - `src/review/`: thresholds, key moments, natural replies, lines, your own moves, sentences
-- `src/openings/`: the openings, their descriptions and lines, finding the opening of a game, and practice
-- `src/practice/`: finding positions to practice in someone's own games
+- `src/openings/`: the openings, their descriptions and lines, the book, finding the opening of a game, and practice
+- `src/practice/`: the openings of someone's own games, and the positions to practice in them
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
@@ -146,18 +146,30 @@ You play an opening from memory and the app plays the other side. `practice.ts` 
 
 Spell it "practice" everywhere, also as a verb.
 
-### Practice from your own games
+### Openings of your own games
 
-`src/practice/ownGames.ts` looks at the first 12 moves of the 30 newest games (30 more on request) and keeps the player's own
-misses and mistakes, found with the same rules as key moments. `useOwnGames.ts` runs the search, `OwnGamesPage.tsx` shows it.
+`/{username}/openings` groups someone's last 30, 50 or 100 games by opening and side. An opening's page shows where each game
+left the book, and the positions to practice. `src/practice/ownGames.ts` holds the logic, `useOwnGames.ts` runs the search.
+`OwnGames.tsx` keeps all three pages on one search and stays open, hidden, behind a review so that Back returns to the same
+exercise. The search pauses then, and turns first to the opening on screen.
 
-- Bullet is left out. At most 2 positions per game. There must be a move that keeps the player in the game (`OWN_FLOOR`).
+- Looked at are the first 12 moves, without bullet. Kept are the player's own misses and mistakes, found with the same rules
+  as key moments, at most 2 per game. There must be a move that keeps the player in the game (`OWN_FLOOR`).
 - The same position is one exercise, whatever was played there. Repeated ones come first, then games that weren't won.
 - The other side's move is shown first. Never say or hint before the answer that it was a mistake: the owner asked for that.
-- Any move as good as Stockfish's best is right, and Stockfish goes on from there. At most 3 moves are asked.
-- "Left our lines" means the lines on the opening's page. Don't call such a move unusual, because we list only some moves.
+- Any move as good as Stockfish's best is right, and Stockfish goes on from there. At most 3 moves are asked. Afterwards up to
+  3 good moves are listed, each one judged the same way.
 - Never say that a mistake lost the game, or how well someone scores in an opening. A few games don't show that.
 - Ticks are kept in localStorage by position only, without names or games.
+
+**The book** (`src/openings/book.json`, loaded only for these pages, never edited by hand) says what is usual, not what is good.
+Leaving it is not a mistake. A position is in it when it has a name in Lichess's list, or when at least 5% of players rated 2000+
+choose it in a position that is in the book itself. With fewer than 20 of their games the book has ended, and nobody left it.
+`book.ts` goes by position, so move order doesn't matter. Make it again from the same counts as the opening files:
+
+```bash
+node scripts/make-book.mjs counts.json chess-openings
+```
 
 ### Engine settings
 
@@ -185,9 +197,10 @@ Changing a node count or threshold can change the lines. Reread them for `exampl
 - `/{username}/games`: that player's games
 - `/{username}/games/{year}/{month}/{chess.com game id}`: one game. Not "5th most recent", because that changes with every
   new game. The month is there so a link needs only one request.
-- `/{username}/games/practice`: practice from that player's games
+- `/{username}/openings`, `/{username}/openings/{name}` and `/{username}/openings/{name}/practice`: the openings of that player's
+  games, one of them, and practicing it
 - `/openings`, `/openings/{name}` and `/openings/{name}/practice`: the list, one opening, and playing it from memory.
-  `/openings/games` is still a player called "openings".
+  `/openings/games` and `/openings/openings` are still a player called "openings".
 - `/pasted-game`: a pasted game, kept in that tab only. Never put the PGN in the address.
 
 Opening a link shows its address to the host, so the username and game id reach Cloudflare. Nothing else may go in there.

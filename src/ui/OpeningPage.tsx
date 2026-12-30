@@ -19,6 +19,7 @@ import { PracticePage } from './PracticePage'
 import type { Route } from './routes'
 import { Story } from './Story'
 import { useExplorer } from './useExplorer'
+import { rememberedUsername } from './username'
 
 interface Props {
   opening: Opening
@@ -115,6 +116,7 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
   const theirs = of('trap').filter((data) => mover(data) !== opening.side)
   const ours = of('trap').filter((data) => mover(data) === opening.side)
 
+  const username = rememberedUsername()
   const problem = error && (
     <p className="error" role="alert">
       {error}
@@ -147,6 +149,14 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
           <Link to={{ page: 'openings' }} onNavigate={onNavigate}>
             {game ? 'All openings' : '← All openings'}
           </Link>
+          {username && (
+            <Link
+              to={{ page: 'own-opening', username, slug: opening.slug }}
+              onNavigate={onNavigate}
+            >
+              Your games with it
+            </Link>
+          )}
         </nav>
         <header className="opening-header">
           <h2 className="page-title">{opening.name}</h2>

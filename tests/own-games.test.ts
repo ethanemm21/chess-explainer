@@ -2,21 +2,25 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { loadGame } from '../src/chess/game'
 import { PlayerGames } from '../src/chesscom/client'
 import type { GameSummary } from '../src/chesscom/games'
-import { openingNamed } from './review'
+import { loadBook } from '../src/openings/book'
 import {
+  aboutBook,
   aboutTheirs,
+  byBranch,
   byOpening,
   fillSupply,
   groupFinds,
   hasOlder,
-  leftWith,
+  readGame,
   searchGame,
   startSupply,
   type Find,
+  type OwnGame,
 } from '../src/practice/ownGames'
 import { startScriptedEngine } from './scriptedEngine'
 
 const { signal } = new AbortController()
+const book = await loadBook()
 const summary = (id: string, more: Partial<GameSummary> = {}): GameSummary => ({
   id,
   month: '2026/12',
@@ -30,20 +34,21 @@ const summary = (id: string, more: Partial<GameSummary> = {}): GameSummary => ({
   endedAt: new Date(Date.UTC(2026, 11, Number(id))),
   ...more,
 })
+const read = (pgn: string, id: string, more: Partial<GameSummary> = {}): OwnGame =>
+  readGame(summary(id, { pgn, ...more }), book)!
 
 /** A slip on the last move of a game. */
 function find(pgn: string, id: string, more: Partial<GameSummary> = {}): Find {
   const { moves } = loadGame(pgn)
   const played = moves.at(-1)!
   return {
-    summary: summary(id, { color: played.color, ...more }),
-    opening: null,
+    own: read(pgn, id, { color: played.color, ...more }),
     lead: moves.slice(0, -1),
     played,
   }
 }
 
-describe('grouping', () => {
+describe('grouping positions', () => {
   it('counts a position once per game, in any move order and with any reply', () => {
     const spots = groupFinds([
       find('1. e4 e5 2. Nf3 Nc6 3. a3', '1'),
@@ -65,22 +70,39 @@ describe('grouping', () => {
       find('1. b3 b6 2. a3', '1', { outcome: 'win' }),
       find('1. b3 b6 2. a3', '3', { outcome: 'win' }),
     ])
-    expect(spots.map(({ finds }) => finds[0].summary.id)).toEqual(['3', '4', '2', '8'])
+    expect(spots.map(({ finds }) => finds[0].own.summary.id)).toEqual(['3', '4', '2', '8'])
+  })
+})
+
+describe('grouping games', () => {
+  it('has one group for an opening and a side, the biggest first', () => {
+    const groups = byOpening([
+      read('1. g4 d5', '1'),
+      read('1. e4 c6 2. d4 d5 3. e5 Bf5', '2', { color: 'b' }),
+      read('1. e4 c6 2. d4 d5 3. exd5 cxd5', '3', { color: 'b' }),
+      read('1. e4 c6 2. d4 d5', '4'),
+    ])
+    expect(groups.map(({ family, side, games }) => [family.name, side, games.length])).toEqual([
+      ['Caro-Kann Defence', 'b', 2],
+      ['Grob Opening', 'w', 1],
+      ['Caro-Kann Defence', 'w', 1],
+    ])
   })
 
-  it('keeps the two sides of an opening apart', () => {
-    const italian = openingNamed('italian-game')
-    const groups = byOpening(
-      groupFinds([
-        { ...find('1. e4 e5 2. Nf3 Nc6 3. Bc4 a6 4. a3', '3'), opening: italian },
-        { ...find('1. e4 e5 2. Nf3 Nc6 3. Bc4 f6', '2'), opening: italian },
-        find('1. a3 a6 2. h3', '1'),
-      ]),
-    )
-    expect(groups.map(({ title }) => title)).toEqual([
-      'Italian Game, you played White',
-      'Italian Game, you played Black',
-      'Other openings, you played White',
+  it('splits an opening by who left the book, and with which move of the other side', () => {
+    const black = { color: 'b' } as const
+    const branches = byBranch([
+      read('1. e4 c6 2. a4 d5', '1', black),
+      read('1. e4 c6 2. d4 Qb6 3. a4', '2', black),
+      read('1. e4 c6 2. Ke2 d5', '3', black),
+      read('1. e4 c6 2. a4 e5', '4', black),
+      read('1. e4 c6 2. d4 d5', '5', black),
+    ])
+    expect(branches.map(({ by, left, games }) => [by, left?.san, games.length])).toEqual([
+      ['them', 'a4', 2],
+      ['them', 'Ke2', 1],
+      ['you', undefined, 1],
+      ['nobody', undefined, 1],
     ])
   })
 })
@@ -141,7 +163,11 @@ describe('searching a game', () => {
       [fens[2]!]: { cp: before, move: 'g1f3' },
       [fens[3]!]: { cp: 700, move: 'g8f6' },
     }
-    return searchGame(startScriptedEngine({ answers }).engine, summary('1', more), signal)
+    return searchGame(
+      startScriptedEngine({ answers }).engine,
+      read('1. e4 e5 2. Ke2', '1', more),
+      signal,
+    )
   }
 
   it('finds the slip of the player, in a game shorter than 12 moves', async () => {
@@ -156,28 +182,18 @@ describe('searching a game', () => {
     expect(await search({}, -300)).toEqual([])
   })
 
-  it.each(['', '1. e4 e9', '[Event "?"]\n\n*'])('skips a game it cannot read: %j', async (pgn) => {
-    expect(await search({ pgn })).toEqual([])
+  it.each(['', '1. e4 e9', '[Event "?"]\n\n*'])('skips a game it cannot read: %j', (pgn) => {
+    expect(readGame(summary('1', { pgn }), book)).toBeNull()
   })
 })
 
-describe('looking back', () => {
-  const lines = [{ kind: 'main' as const, name: null, share: null, moves: '' }]
-  const italian = openingNamed('italian-game')
-  const left = (pgn: string) => {
-    const { lead } = find(pgn, '1')
-    const known = lines.map((line) => ({
-      ...line,
-      moves: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6',
-    }))
-    const tidy = known.map((line) => ({ ...line, moves: line.moves.replace(/\d+\. /g, '') }))
-    return leftWith(lead, italian, tidy)?.san ?? null
-  }
+describe('what it says', () => {
+  const after = (pgn: string) => aboutBook(groupFinds([find(pgn, '1')])[0]!)
 
-  it('knows who left the lines on the page first', () => {
-    expect(left('1. e4 e5 2. Nf3 Nc6 3. Bc4 a6 4. a3')).toBe('a6')
-    expect(left('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. h3 a6 5. a3')).toBeNull() // The player did.
-    expect(left('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3')).toBeNull() // Nobody did.
+  it('tells where the book ended, but not when that is the move to find', () => {
+    expect(after('1. e4 c6 2. Ke2 d5')).toBe('White left the book with 2. Ke2.')
+    expect(after('1. e4 c6 2. d4 Qb6 3. a4 a5')).toBe('You left the book with 2... Qb6.')
+    expect(after('1. e4 c6 2. d4 Qb6')).toBe("You're both still in the book here.")
   })
 
   it('only calls a move a mistake when Stockfish does', () => {

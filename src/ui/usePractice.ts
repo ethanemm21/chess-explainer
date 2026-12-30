@@ -1,5 +1,6 @@
 import type { Move } from 'chess.js'
 import { useEffect, useRef, useState } from 'react'
+import { moveName } from '../chess/game'
 import { EngineError, type Engine } from '../engine/engine'
 import {
   advance,
@@ -54,7 +55,9 @@ export function usePractice({ engine, first, onPracticed }: Options) {
   const [tried, setTried] = useState<Tried | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [hinted, setHinted] = useState(false)
-  /** The step shown of the line that explains a mistake. */
+  /** A line someone asked to see once the round is over. */
+  const [aside, setAside] = useState<{ title: string; line: Line } | null>(null)
+  /** The step shown of the line that explains a mistake, or of that one. */
   const [watching, setWatching] = useState<number | null>(null)
   /** The step shown of a finished round. */
   const [looking, setLooking] = useState(0)
@@ -66,7 +69,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
 
   const turn = round && turnOf(round)
   const over = turn?.by === 'nobody'
-  const why = watching === null ? null : (tried?.why ?? null)
+  const why = watching === null ? null : (aside?.line ?? tried?.why ?? null)
   const autoplay = useAutoplay(why?.steps ?? null, watching ?? 0, () => {
     setWatching((step) => step! + 1)
   })
@@ -84,6 +87,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     setTried(null)
     setError(null)
     setHinted(false)
+    setAside(null)
     setWatching(null)
   }
 
@@ -217,9 +221,18 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     why,
     watching,
     playing: autoplay.playing,
+    /** What the line on the board shows. */
+    watchingTitle: aside?.title ?? (tried ? `What happens after ${moveName(tried.move)}` : ''),
     showWhy() {
       if (!tried?.why) return
       setWatching(tried.why.opening)
+      autoplay.start()
+    },
+    showLine(title: string, line: Line) {
+      setAside({ title, line })
+      const area = boardColumn.current?.parentElement
+      if (area && area.getBoundingClientRect().top < 0) area.scrollIntoView()
+      setWatching(line.opening)
       autoplay.start()
     },
     /** Moving by hand takes over from autoplay. */
@@ -229,6 +242,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     },
     leaveWhy() {
       autoplay.pause()
+      setAside(null)
       setWatching(null)
     },
     looking,

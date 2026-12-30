@@ -9,9 +9,9 @@ import { GamePicker } from './GamePicker'
 import { Link } from './Link'
 import { OpeningList } from './OpeningList'
 import { OpeningPage } from './OpeningPage'
-import { OwnGamesPage } from './OwnGamesPage'
+import { OwnGames } from './OwnGames'
 import { Review } from './Review'
-import { pathOf, type GameRoute, type Route } from './routes'
+import { isOwn, pathOf, type GameRoute, type OwnRoute, type Route } from './routes'
 import { useRoute } from './useRoute'
 
 interface Props {
@@ -24,6 +24,13 @@ interface Opened {
   route: GameRoute
   game: Game
   side: 'w' | 'b'
+  /** Where the game was opened, when that wasn't the list of games. */
+  back: Back | null
+}
+
+interface Back {
+  label: string
+  to: Route
 }
 
 export function App({ startEngine = startBrowserEngine }: Props) {
@@ -32,8 +39,8 @@ export function App({ startEngine = startBrowserEngine }: Props) {
   // Started with the first game, then kept, so its answers are remembered.
   const [engine, setEngine] = useState<Engine | null>(null)
   const [visit, setVisit] = useState(0)
-  /** Whose games were practiced from last. Kept, so Back finds the same exercise. */
-  const [practicing, setPracticing] = useState<string | null>(null)
+  /** Kept behind other pages, so Back finds the same exercise. */
+  const [lastOwn, setLastOwn] = useState<OwnRoute | null>(null)
 
   const gameRoute = route.page === 'game' || route.page === 'pasted' ? route : null
   const slug = route.page === 'opening' || route.page === 'practice' ? route.slug : null
@@ -42,24 +49,25 @@ export function App({ startEngine = startBrowserEngine }: Props) {
   // The review stays open behind the openings, so Back returns to the same place in it.
   const isOpen = opened && (atOpenings || (gameRoute && pathOf(opened.route) === pathOf(gameRoute)))
   const review = isOpen ? opened : null
-  const ownGames = route.page === 'own-games' ? route.username : null
+  const atOwn = isOwn(route)
+  const own = atOwn ? route : lastOwn
   const title = pageTitle(route, review?.game, opening)
 
   useEffect(() => {
-    if ((opening || ownGames) && !engine) setEngine(startEngine())
-  }, [opening, ownGames, engine])
+    if ((opening || atOwn) && !engine) setEngine(startEngine())
+  }, [opening, atOwn, engine])
 
   useEffect(() => {
-    if (ownGames) setPracticing(ownGames)
-  }, [ownGames])
+    if (isOwn(route)) setLastOwn(route)
+  }, [route])
 
   useEffect(() => {
     document.title = title
   }, [title])
 
   /** Throws PgnError when the text isn't a usable game. */
-  function show(to: GameRoute, pgn: string, side: 'w' | 'b') {
-    setOpened({ route: to, game: loadGame(pgn), side })
+  function show(to: GameRoute, pgn: string, side: 'w' | 'b', back: Back | null = null) {
+    setOpened({ route: to, game: loadGame(pgn), side, back })
     if (!engine) setEngine(startEngine())
   }
 
@@ -70,9 +78,9 @@ export function App({ startEngine = startBrowserEngine }: Props) {
     navigate(to)
   }
 
-  function openFound(username: string, { month, id, pgn, color }: GameSummary) {
+  function openFound(username: string, { month, id, pgn, color }: GameSummary, back?: Back) {
     const to: GameRoute = { page: 'game', username, month, id }
-    show(to, pgn, color)
+    show(to, pgn, color, back)
     navigate(to)
   }
 
@@ -81,7 +89,7 @@ export function App({ startEngine = startBrowserEngine }: Props) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     setVisit(visit + 1)
-    setPracticing(null)
+    setLastOwn(null)
     navigate({ page: 'home' })
   }
 
@@ -122,7 +130,7 @@ export function App({ startEngine = startBrowserEngine }: Props) {
       </header>
       <main>
         {/* Kept mounted so the game list is still there when you come back. */}
-        <div hidden={gameRoute !== null || atOpenings || ownGames !== null}>
+        <div hidden={gameRoute !== null || atOpenings || atOwn}>
           <GamePicker
             key={visit}
             username={route.page === 'games' ? route.username : null}
@@ -132,17 +140,24 @@ export function App({ startEngine = startBrowserEngine }: Props) {
             onNavigate={navigate}
           />
         </div>
-        {practicing && (
-          <div hidden={ownGames === null}>
-            <OwnGamesPage
-              key={practicing}
-              username={practicing}
+        {own && (
+          <div hidden={!atOwn}>
+            <OwnGames
+              key={own.username}
+              route={own}
+              active={atOwn}
               engine={engine}
-              active={ownGames !== null}
-              onReview={(game) => openFound(practicing, game)}
+              onReview={(game, back) => openFound(own.username, game, back)}
               onNavigate={navigate}
             />
           </div>
+        )}
+        {gameRoute && review?.back && (
+          <nav className="crumbs" aria-label="Back">
+            <Link to={review.back.to} onNavigate={navigate}>
+              ← {review.back.label}
+            </Link>
+          </nav>
         )}
         {gameRoute && !review && (
           <GameLoader
@@ -191,7 +206,7 @@ function pageTitle(route: Route, game: Game | undefined, opening: Opening | unde
   }
   if (route.page === 'openings' || route.page === 'opening' || route.page === 'practice')
     return `Openings - ${name}`
-  if (route.page === 'own-games') return `Practice from ${route.username}'s games - ${name}`
+  if (isOwn(route)) return `${route.username}'s openings - ${name}`
   if (route.page === 'games') return `${route.username}'s games - ${name}`
   if (game) return `${playerName(game, 'w')} vs ${playerName(game, 'b')} - ${name}`
   return name

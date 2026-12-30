@@ -3,26 +3,9 @@ import { PgnError } from '../chess/game'
 import { LookupError, PlayerGames } from '../chesscom/client'
 import type { GameSummary } from '../chesscom/games'
 import type { Route } from './routes'
+import { rememberedUsername, rememberUsername } from './username'
 
-const REMEMBERED = 'chess-explainer.username'
-
-function remembered(): string {
-  try {
-    return localStorage.getItem(REMEMBERED) ?? ''
-  } catch {
-    return '' // Storage can be switched off in the browser.
-  }
-}
-
-function remember(username: string) {
-  try {
-    localStorage.setItem(REMEMBERED, username)
-  } catch {
-    // Not remembering the name is fine.
-  }
-}
-
-const OUTCOMES = { win: 'Won', loss: 'Lost', draw: 'Draw' } as const
+export const OUTCOMES = { win: 'Won', loss: 'Lost', draw: 'Draw' } as const
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
 interface Props {
@@ -34,7 +17,7 @@ interface Props {
 }
 
 export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props) {
-  const [typed, setTyped] = useState(() => username ?? remembered())
+  const [typed, setTyped] = useState(() => username ?? rememberedUsername())
   const [player, setPlayer] = useState<PlayerGames | null>(null)
   const [games, setGames] = useState<GameSummary[]>([])
   const [loading, setLoading] = useState(false)
@@ -75,7 +58,7 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
       const found = await PlayerGames.find(name, signal)
       signal.throwIfAborted()
       setPlayer(found)
-      remember(name)
+      rememberUsername(name)
       const newest = await found.nextMonth(signal)
       signal.throwIfAborted()
       setGames(newest)
@@ -135,9 +118,9 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
             <button
               type="button"
               className="show-better"
-              onClick={() => onNavigate({ page: 'own-games', username })}
+              onClick={() => onNavigate({ page: 'own-openings', username })}
             >
-              Practice from these games
+              Practice your openings
             </button>
           )}
           {games.length > 0 && (
