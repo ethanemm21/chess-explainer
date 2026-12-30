@@ -138,7 +138,7 @@ main,
 .picker {
   display: grid;
   gap: 1rem;
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
@@ -1027,4 +1027,55 @@ a.game {
   .with-mouse {
     display: none;
   }
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+/* The buttons line up, however long the text is. */
+.features section {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.5rem;
+}
+
+.features h3,
+.features p,
+.feature-list {
+  margin: 0;
+}
+
+.features button {
+  justify-self: start;
+}
+
+.feature-list {
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.paste summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  cursor: pointer;
 }

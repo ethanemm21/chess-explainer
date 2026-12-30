@@ -23,6 +23,8 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const request = useRef<AbortController | null>(null)
+  const form = useRef<HTMLFormElement>(null)
+  const home = username === null
 
   useEffect(() => () => request.current?.abort(), [])
 
@@ -74,6 +76,12 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
     else onSearch(name)
   }
 
+  function showOpenings() {
+    const name = typed.trim()
+    // The browser points at the field when it is empty.
+    if (form.current!.reportValidity() && name) onNavigate({ page: 'own-openings', username: name })
+  }
+
   function loadOlder() {
     if (!player) return
     void run(async (signal) => {
@@ -94,8 +102,8 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
 
   return (
     <section className="card">
-      <h2>Find your game</h2>
-      <form className="search" onSubmit={submit}>
+      <h2>{home ? 'Start with your own games' : 'Find your game'}</h2>
+      <form className="search" onSubmit={submit} ref={form}>
         <label htmlFor="username">Chess.com username</label>
         <div className="search-row">
           <input
@@ -105,11 +113,34 @@ export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
+            required
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
           />
-          <button type="submit">Find games</button>
+          {!home && <button type="submit">Find games</button>}
         </div>
+        {home && (
+          <div className="features">
+            <section>
+              <h3>Explain the key moments</h3>
+              <p>
+                Pick a game and see why its big moments mattered. It also answers "But what if they
+                just take it?"
+              </p>
+              <button type="submit">Review my games</button>
+            </section>
+            <section>
+              <h3>When opponents go off script</h3>
+              <p>
+                See where your opponents left the usual opening moves. Then practice the positions
+                that went wrong, and find the better move.
+              </p>
+              <button type="button" className="show-better" onClick={showOpenings}>
+                Practice my openings
+              </button>
+            </section>
+          </div>
+        )}
       </form>
 
       {username !== null && (

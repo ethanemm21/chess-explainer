@@ -191,6 +191,11 @@ slow enough to freeze the page.
 
 Changing a node count or threshold can change the lines. Reread them for `example-game.pgn` and don't only fix the tests.
 
+## The first page
+
+It leads to the main features: key moments of your own games, what to do when opponents leave the usual moves, and the openings.
+Pasting a PGN stays small, because few people use it. All of this makes way for the list once a username is searched.
+
 ## Addresses
 
 `src/ui/routes.ts` maps each page to an address, without a routing library:

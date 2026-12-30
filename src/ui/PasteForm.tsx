@@ -17,24 +17,26 @@ export function PasteForm({ onPaste }: { onPaste: (pgn: string) => void }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>Or paste a game</h2>
-      <label htmlFor="pgn">PGN (the text that lists every move)</label>
-      <textarea
-        id="pgn"
-        rows={6}
-        spellCheck={false}
-        placeholder="1. e4 e5 2. Nf3 Nc6 ..."
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        aria-describedby={error ? 'pgn-error' : undefined}
-      />
-      {error && (
-        <p className="error" id="pgn-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="submit">Review this game</button>
-    </form>
+    <details className="paste">
+      <summary>Have a PGN? Paste a game instead</summary>
+      <form className="card" onSubmit={submit}>
+        <label htmlFor="pgn">PGN (the text that lists every move)</label>
+        <textarea
+          id="pgn"
+          rows={4}
+          spellCheck={false}
+          placeholder="1. e4 e5 2. Nf3 Nc6 ..."
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          aria-describedby={error ? 'pgn-error' : undefined}
+        />
+        {error && (
+          <p className="error" id="pgn-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit">Review this game</button>
+      </form>
+    </details>
   )
 }

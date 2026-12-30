@@ -1,4 +1,5 @@
 import type { GameSummary } from '../chesscom/games'
+import { OPENINGS } from '../openings/catalog'
 import { Link } from './Link'
 import { PasteForm } from './PasteForm'
 import type { Route } from './routes'
@@ -13,28 +14,48 @@ interface Props {
   onNavigate: (to: Route) => void
 }
 
+/** The home page, and someone's list of games. */
 export function GamePicker({ username, onSearch, onOpen, onPaste, onNavigate }: Props) {
+  const home = username === null
   return (
     <div className="picker">
-      <p className="intro">See why the big moments in your game mattered.</p>
+      {home && (
+        <header className="opening-header">
+          <h2 className="page-title">Understand your chess games</h2>
+          <p className="intro">
+            See why the key moments mattered, and what to do when your opponent doesn't follow the
+            script.
+          </p>
+        </header>
+      )}
       <UsernameSearch
         username={username}
         onSearch={onSearch}
         onOpen={onOpen}
         onNavigate={onNavigate}
       />
-      <PasteForm onPaste={onPaste} />
-      <section className="card">
-        <h2>Learn an opening</h2>
-        <p>
-          The goal, the main lines and the common traps of 24 openings, for White and for Black.
-        </p>
-        <p>
-          <Link to={{ page: 'openings' }} onNavigate={onNavigate}>
-            See the openings
-          </Link>
-        </p>
-      </section>
+      {home && (
+        <>
+          <section className="card">
+            <h2>Learn an opening</h2>
+            <p>{OPENINGS.length} openings, for White and for Black. For each one:</p>
+            <ul className="feature-list">
+              <li>The goal, and the lines strong players choose</li>
+              <li>Other moves beginners play, and how to answer them</li>
+              <li>Traps you can set, and traps to watch out for</li>
+              <li>Practice, to play it from memory</li>
+            </ul>
+            <Link
+              to={{ page: 'openings' }}
+              onNavigate={onNavigate}
+              className="button-link show-better"
+            >
+              See the openings
+            </Link>
+          </section>
+          <PasteForm onPaste={onPaste} />
+        </>
+      )}
     </div>
   )
 }

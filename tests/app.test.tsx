@@ -21,6 +21,7 @@ const position = () => screen.getByRole('status', { name: 'Current move' })
 async function paste(text: string) {
   const user = userEvent.setup()
   render(<App startEngine={() => startScriptedEngine().engine} />)
+  await user.click(screen.getByText(/^Have a PGN/))
   await user.click(screen.getByLabelText(/^PGN/))
   await user.paste(text)
   await user.click(screen.getByRole('button', { name: 'Review this game' }))
@@ -92,6 +93,7 @@ it('says so when the engine cannot start', async () => {
   const user = userEvent.setup()
   const { engine, crash } = startScriptedEngine()
   render(<App startEngine={() => engine} />)
+  await user.click(screen.getByText(/^Have a PGN/))
   await user.click(screen.getByLabelText(/^PGN/))
   await user.paste(exampleGame)
   crash()
@@ -106,6 +108,7 @@ it('opens a key moment, plays a "what if" line, and returns to the game', async 
   const beforeG3 = loadGame(exampleGame).fens[20]!
   const { engine } = startScriptedEngine({ answers: { [beforeG3]: { cp: 400, move: 'd4c5' } } })
   render(<App startEngine={() => engine} />)
+  await user.click(screen.getByText(/^Have a PGN/))
   await user.click(screen.getByLabelText(/^PGN/))
   await user.paste(exampleGame)
   await user.click(screen.getByRole('button', { name: 'Review this game' }))
@@ -146,6 +149,7 @@ it('plays a line by itself through to the explanation, and can be watched again'
     const beforeG3 = loadGame(exampleGame).fens[20]!
     const { engine } = startScriptedEngine({ answers: { [beforeG3]: { cp: 400, move: 'd4c5' } } })
     render(<App startEngine={() => engine} />)
+    await user.click(screen.getByText(/^Have a PGN/))
     await user.click(screen.getByLabelText(/^PGN/))
     await user.paste(exampleGame)
     await user.click(screen.getByRole('button', { name: 'Review this game' }))
@@ -316,3 +320,30 @@ it('offers the opening of a game, and Back returns to the same place in it', asy
   expect(window.location.pathname).toBe('/pasted-game')
   expect(position()).toHaveTextContent('2. Nf3')
 }, 20_000)
+
+it('shows on the first page what the site does, with pasting out of the way', async () => {
+  const user = userEvent.setup()
+  openAt('/')
+  expect(screen.getByRole('heading', { name: 'Explain the key moments' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'When opponents go off script' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Learn an opening' })).toBeVisible()
+  expect(screen.getByLabelText(/^PGN/)).not.toBeVisible()
+  await user.click(screen.getByText(/^Have a PGN/))
+  expect(screen.getByLabelText(/^PGN/)).toBeVisible()
+
+  // Without a name there is nothing to look up.
+  await user.click(screen.getByRole('button', { name: 'Practice my openings' }))
+  await user.click(screen.getByRole('button', { name: 'Review my games' }))
+  expect(window.location.pathname).toBe('/')
+
+  await user.type(screen.getByLabelText('Chess.com username'), 'WhitePlayer')
+  await user.click(screen.getByRole('button', { name: 'Practice my openings' }))
+  expect(window.location.pathname).toBe('/WhitePlayer/openings')
+  await user.click(screen.getByRole('link', { name: 'Chess Explainer' }))
+  await user.type(screen.getByLabelText('Chess.com username'), '{Control>}a{/Control}WhitePlayer')
+  await user.click(screen.getByRole('button', { name: 'Review my games' }))
+  expect(window.location.pathname).toBe('/WhitePlayer/games')
+  // The list of games has the page to itself.
+  expect(await screen.findByRole('list', { name: 'Games' })).toBeVisible()
+  expect(screen.queryByRole('heading', { name: 'Learn an opening' })).toBeNull()
+})
