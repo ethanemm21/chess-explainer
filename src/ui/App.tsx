@@ -98,17 +98,17 @@ export function App({ startEngine = startBrowserEngine }: Props) {
       <header className="site-header">
         <h1>
           <a href={pathOf({ page: 'home' })} onClick={startOver}>
-            <span aria-hidden="true">♞</span> Chess Explainer
+            <span aria-hidden="true">♞</span> <span className="site-name">Chess Explainer</span>
           </a>
         </h1>
         <nav className="site-nav" aria-label="Site">
           {!atOpenings && (
-            <Link to={{ page: 'openings' }} onNavigate={navigate}>
+            <Link to={{ page: 'openings' }} onNavigate={navigate} className="button-link">
               Openings
             </Link>
           )}
           {atOpenings && !review && (
-            <Link to={{ page: 'home' }} onNavigate={navigate}>
+            <Link to={{ page: 'home' }} onNavigate={navigate} className="button-link">
               Review a game
             </Link>
           )}
