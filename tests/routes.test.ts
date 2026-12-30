@@ -6,6 +6,7 @@ it.each<[string, Route]>([
   ['/pasted-game', { page: 'pasted' }],
   ['/openings', { page: 'openings' }],
   ['/openings/slav-defence', { page: 'opening', slug: 'slav-defence' }],
+  ['/openings/slav-defence/practice', { page: 'practice', slug: 'slav-defence' }],
   // Someone could be called "openings".
   ['/openings/games', { page: 'games', username: 'openings' }],
   ['/some_one-1/games', { page: 'games', username: 'some_one-1' }],

@@ -7,7 +7,7 @@ import { Board, type Arrow } from './Board'
 import { EvalBar } from './EvalBar'
 import { useEvaluation, type Explorer } from './useExplorer'
 
-const ARROWS = { move: '#2f7fd1', threat: '#d1453b', better: '#2e9e5b', played: '#e08a1e' }
+export const ARROWS = { move: '#2f7fd1', threat: '#d1453b', better: '#2e9e5b', played: '#e08a1e' }
 
 interface Props {
   explorer: Explorer

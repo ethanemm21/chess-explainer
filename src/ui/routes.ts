@@ -6,6 +6,8 @@ export type Route =
   | { page: 'game'; username: string; month: string; id: string }
   | { page: 'openings' }
   | { page: 'opening'; slug: string }
+  /** Playing an opening from memory. */
+  | { page: 'practice'; slug: string }
   /** The game itself is never put in the address. It stays in the tab it was pasted in. */
   | { page: 'pasted' }
 
@@ -21,6 +23,8 @@ export function pathOf(route: Route): string {
       return '/openings'
     case 'opening':
       return `/openings/${route.slug}`
+    case 'practice':
+      return `/openings/${route.slug}/practice`
     case 'games':
       return `/${encodeURIComponent(route.username)}/games`
     case 'game':
@@ -32,9 +36,11 @@ export function pathOf(route: Route): string {
 export function parseRoute(path: string): Route {
   if (/^\/pasted-game\/?$/.test(path)) return { page: 'pasted' }
   // A player called "openings" is still found at /openings/games.
-  const opening = /^\/openings(?:\/([a-z-]+))?\/?$/.exec(path)
+  const opening = /^\/openings(?:\/([a-z-]+)(\/practice)?)?\/?$/.exec(path)
   if (opening && opening[1] !== 'games') {
-    return opening[1] ? { page: 'opening', slug: opening[1] } : { page: 'openings' }
+    const [, slug, practice] = opening
+    if (!slug) return { page: 'openings' }
+    return { page: practice ? 'practice' : 'opening', slug }
   }
   const match = /^\/([^/]+)(?:\/games(?:\/(\d{4}\/\d{2})\/(\d+))?)?\/?$/.exec(path)
   const username = match && decode(match[1]!)

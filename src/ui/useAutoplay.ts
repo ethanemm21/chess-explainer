@@ -4,7 +4,8 @@ import type { Step } from '../review/line'
 /** Long enough to look at the board and read the text. */
 export const readingTime = ({ text, note }: Step) => 1000 + 35 * (text.length + (note?.length ?? 0))
 
-const prefersStillness = () =>
+/** People can ask their device for less motion. */
+export const prefersStillness = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Steps through a line by itself until the end, or until it is paused. */

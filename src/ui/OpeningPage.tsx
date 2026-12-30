@@ -6,6 +6,8 @@ import type { Opening } from '../openings/catalog'
 import type { LineData } from '../openings/data'
 import { openLine, replay } from '../openings/lines'
 import { loadOpening } from '../openings/load'
+import { linesToPractice, makeDrill } from '../openings/practice'
+import { markPracticed, practicedAmong } from '../openings/progress'
 import type { Line } from '../review/line'
 import { opposite } from '../chess/material'
 import { BoardColumn } from './BoardColumn'
@@ -13,29 +15,36 @@ import { describeLine, movesOf } from './describeLine'
 import { Link } from './Link'
 import type { OpenLine } from './MomentPanel'
 import { Risk } from './OpeningList'
+import { PracticePage } from './PracticePage'
 import type { Route } from './routes'
 import { Story } from './Story'
 import { useExplorer } from './useExplorer'
 
 interface Props {
   opening: Opening
+  /** Playing it from memory, instead of reading about it. */
+  practicing: boolean
   engine: Engine
   onNavigate: (to: Route) => void
   /** The game being reviewed, to go back to. */
   game: Route | null
 }
 
-export function OpeningPage({ opening, engine, onNavigate, game }: Props) {
+export function OpeningPage({ opening, practicing, engine, onNavigate, game }: Props) {
   const start = useMemo(() => loadGame(opening.moves), [opening])
   const explorer = useExplorer({
     game: start,
     engine,
     side: opening.side,
     startPly: start.moves.length,
+    active: !practicing,
   })
   const [lines, setLines] = useState<LineData[] | null>(null)
   const [ready, setReady] = useState<ReadonlyMap<LineData, Line>>(new Map())
   const [error, setError] = useState<string | null>(null)
+  /** The line to practice first, when someone chose one here. */
+  const [chosen, setChosen] = useState<LineData | null>(null)
+  const [practiced, setPracticed] = useState<ReadonlySet<string>>(new Set())
   const { view, watching } = explorer
 
   useEffect(() => {
@@ -46,6 +55,7 @@ export function OpeningPage({ opening, engine, onNavigate, game }: Props) {
       signal.throwIfAborted()
       engine.learn(searches)
       setLines(lines)
+      setPracticed(practicedAmong(opening.slug, idsOf(linesToPractice(opening, lines))))
       for (const data of lines) {
         const line = await openLine(opening, data, { engine, signal, priority: 'soon' })
         signal.throwIfAborted()
@@ -64,6 +74,30 @@ export function OpeningPage({ opening, engine, onNavigate, game }: Props) {
   }, [opening, engine])
 
   const texts = useMemo(() => new Map(lines?.map((line) => [line, describeLine(line)])), [lines])
+  const toPractice = useMemo(() => linesToPractice(opening, lines ?? []), [opening, lines])
+  const drills = useMemo(
+    () =>
+      new Map(
+        toPractice.flatMap((data) => {
+          const line = ready.get(data)
+          return line ? [[data, makeDrill(opening, data, line)] as const] : []
+        }),
+      ),
+    [opening, toPractice, ready],
+  )
+  const shown = toPractice.find((data) => texts.get(data)!.title === view?.question)
+
+  function practice(data: LineData | null) {
+    setChosen(data)
+    onNavigate({ page: 'practice', slug: opening.slug })
+  }
+
+  function remember(id: string) {
+    markPracticed(opening.slug, id, idsOf(toPractice))
+    // Not read back, so the ticks also work for this visit when storage is switched off.
+    setPracticed((now) => new Set(now).add(id))
+  }
+
   const of = (kind: LineData['kind']) => lines?.filter((line) => line.kind === kind) ?? []
   const mover = (data: LineData) => (data.moves.split(' ').length % 2 === 1 ? 'w' : 'b')
   const list = (items: LineData[]) => (
@@ -81,95 +115,127 @@ export function OpeningPage({ opening, engine, onNavigate, game }: Props) {
   const theirs = of('trap').filter((data) => mover(data) !== opening.side)
   const ours = of('trap').filter((data) => mover(data) === opening.side)
 
+  const problem = error && (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  )
+
   return (
-    <article className="opening-page">
-      <nav className="crumbs" aria-label="Back">
-        {game && (
-          <Link to={game} onNavigate={onNavigate}>
-            ← Back to your game
+    <>
+      {practicing && (
+        <PracticePage
+          opening={opening}
+          engine={engine}
+          lines={toPractice}
+          texts={texts}
+          drills={drills}
+          first={chosen}
+          practiced={practiced}
+          problem={problem}
+          onPracticed={remember}
+          onNavigate={onNavigate}
+        />
+      )}
+      <article className="opening-page" hidden={practicing}>
+        <nav className="crumbs" aria-label="Back">
+          {game && (
+            <Link to={game} onNavigate={onNavigate}>
+              ← Back to your game
+            </Link>
+          )}
+          <Link to={{ page: 'openings' }} onNavigate={onNavigate}>
+            {game ? 'All openings' : '← All openings'}
           </Link>
-        )}
-        <Link to={{ page: 'openings' }} onNavigate={onNavigate}>
-          {game ? 'All openings' : '← All openings'}
-        </Link>
-      </nav>
-      <header className="opening-header">
-        <h2 className="page-title">{opening.name}</h2>
-        <p className="opening-tags">
-          <span>For {sideName(opening.side)}</span>
-          <span>{opening.style}</span>
-          <Risk level={opening.risk} />
-        </p>
-        <p className="opening-goal">{opening.goal}</p>
-        <p className="status">Starts with {movesOf(start.moves)}</p>
-      </header>
-      <div className={watching ? 'review watching' : 'review'}>
-        <BoardColumn explorer={explorer} />
-        <div className="side-column">
-          <Story explorer={explorer} origin="opening" />
-          <section className="card about">
-            <h3>Your plan</h3>
-            <ul>
-              {opening.plans.map((plan) => (
-                <li key={plan}>{plan}</li>
-              ))}
-            </ul>
-            <h3>Be careful</h3>
-            <p>{opening.careful}</p>
-            <h3>Good for</h3>
-            <p>{opening.suits}</p>
-          </section>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          {!lines && !error && <p className="status">Loading the lines...</p>}
-          {main.length > 0 && (
-            <section className="card idea">
-              <h3>Main lines</h3>
-              <p className="status">What strong players play most.</p>
-              {list(main)}
-            </section>
-          )}
-          {other.length > 0 && (
-            <section className="card idea">
-              <h3>Less common lines</h3>
-              <p className="status">Other moves you will meet in beginner games.</p>
-              {list(other)}
-            </section>
-          )}
-          {theirs.length > 0 && (
-            <section className="card idea">
-              <h3>Traps you can set</h3>
-              <p className="status">
-                Mistakes {sideName(opposite(opening.side))} often makes, and how to use them.
-              </p>
-              {list(theirs)}
-            </section>
-          )}
-          {ours.length > 0 && (
-            <section className="card idea">
-              <h3>Watch out for these</h3>
-              <p className="status">
-                Moves that look natural for {sideName(opening.side)}, but lose something.
-              </p>
-              {list(ours)}
-            </section>
-          )}
-          {lines && theirs.length + ours.length === 0 && (
-            <p className="status">
-              No common traps found here. Either few beginners play this opening, or their usual
-              mistakes don't lose anything straight away.
-            </p>
-          )}
-          <p className="status source">
-            How often moves are played comes from Lichess games of November 2026. "Beginners" are
-            players rated under 1400 there. Stockfish checked every trap.
+        </nav>
+        <header className="opening-header">
+          <h2 className="page-title">{opening.name}</h2>
+          <p className="opening-tags">
+            <span>For {sideName(opening.side)}</span>
+            <span>{opening.style}</span>
+            <Risk level={opening.risk} />
           </p>
+          <p className="opening-goal">{opening.goal}</p>
+          <p className="status">Starts with {movesOf(start.moves)}</p>
+          <p className="practice-link">
+            <button type="button" className="show-better" onClick={() => practice(null)}>
+              Practice this opening
+            </button>
+            {practiced.size > 0 && (
+              <span className="practiced">
+                {practiced.size} of {toPractice.length} practiced
+              </span>
+            )}
+          </p>
+        </header>
+        <div className={watching ? 'review watching' : 'review'}>
+          <BoardColumn explorer={explorer} />
+          <div className="side-column">
+            <Story
+              explorer={explorer}
+              origin="opening"
+              onPractice={shown && (() => practice(shown))}
+            />
+            <section className="card about">
+              <h3>Your plan</h3>
+              <ul>
+                {opening.plans.map((plan) => (
+                  <li key={plan}>{plan}</li>
+                ))}
+              </ul>
+              <h3>Be careful</h3>
+              <p>{opening.careful}</p>
+              <h3>Good for</h3>
+              <p>{opening.suits}</p>
+            </section>
+            {problem}
+            {!lines && !error && <p className="status">Loading the lines...</p>}
+            {main.length > 0 && (
+              <section className="card idea">
+                <h3>Main lines</h3>
+                <p className="status">What strong players play most.</p>
+                {list(main)}
+              </section>
+            )}
+            {other.length > 0 && (
+              <section className="card idea">
+                <h3>Less common lines</h3>
+                <p className="status">Other moves you will meet in beginner games.</p>
+                {list(other)}
+              </section>
+            )}
+            {theirs.length > 0 && (
+              <section className="card idea">
+                <h3>Traps you can set</h3>
+                <p className="status">
+                  Mistakes {sideName(opposite(opening.side))} often makes, and how to use them.
+                </p>
+                {list(theirs)}
+              </section>
+            )}
+            {ours.length > 0 && (
+              <section className="card idea">
+                <h3>Watch out for these</h3>
+                <p className="status">
+                  Moves that look natural for {sideName(opening.side)}, but lose something.
+                </p>
+                {list(ours)}
+              </section>
+            )}
+            {lines && theirs.length + ours.length === 0 && (
+              <p className="status">
+                No common traps found here. Either few beginners play this opening, or their usual
+                mistakes don't lose anything straight away.
+              </p>
+            )}
+            <p className="status source">
+              How often moves are played comes from Lichess games of November 2026. "Beginners" are
+              players rated under 1400 there. Stockfish checked every trap.
+            </p>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </>
   )
 }
 
@@ -210,6 +276,8 @@ function LineList({ opening, texts, items, ready, current, onShow }: LineListPro
     </ul>
   )
 }
+
+const idsOf = (lines: readonly LineData[]) => lines.map(({ moves }) => moves)
 
 function ideaOf(opening: Opening, data: LineData): OpenLine['idea'] {
   const last = replay(data.moves).at(-1)!

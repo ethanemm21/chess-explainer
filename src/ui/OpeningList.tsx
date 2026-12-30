@@ -1,4 +1,5 @@
 import { OPENINGS, SECTIONS } from '../openings/catalog'
+import { progressOf } from '../openings/progress'
 import { Link } from './Link'
 import type { Route } from './routes'
 
@@ -35,6 +36,7 @@ export function OpeningList({ onNavigate }: { onNavigate: (to: Route) => void })
                       <strong>{opening.name}</strong>
                       <span>{opening.style}</span>
                       <Risk level={opening.risk} />
+                      <Practiced slug={opening.slug} />
                     </Link>
                   </li>
                 ))}
@@ -44,6 +46,16 @@ export function OpeningList({ onNavigate }: { onNavigate: (to: Route) => void })
         </section>
       ))}
     </div>
+  )
+}
+
+function Practiced({ slug }: { slug: string }) {
+  const progress = progressOf(slug)
+  if (!progress) return null
+  return (
+    <span className="practiced">
+      {progress.done} of {progress.of} practiced
+    </span>
   )
 }
 

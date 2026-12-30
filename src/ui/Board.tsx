@@ -8,6 +8,7 @@ const SELECTED = { backgroundColor: 'rgba(47, 127, 209, 0.55)' }
 const dot = (size: string) => ({
   backgroundImage: `radial-gradient(circle, rgba(20, 60, 45, 0.45) ${size}, transparent calc(${size} + 1%))`,
 })
+const HINT = { backgroundColor: 'rgba(46, 158, 91, 0.6)' }
 const RING = { boxShadow: 'inset 0 0 0 4px rgba(20, 60, 45, 0.5)' }
 
 export interface Arrow {
@@ -24,6 +25,10 @@ interface Props {
   arrows: Arrow[]
   /** The board shows a line instead of the game. */
   exploring: boolean
+  /** Nobody can move a piece right now. */
+  locked?: boolean
+  /** A square to point out. */
+  hint?: Square | null
   /** Someone picked up a piece, so the board should hold still. */
   onPick: () => void
   /** Someone made a legal move on the board. */
@@ -31,13 +36,23 @@ interface Props {
 }
 
 /** The board. Pieces can be dragged, or tapped and then sent to a square. */
-export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }: Props) {
+export function Board({
+  fen,
+  flipped,
+  last,
+  arrows,
+  exploring,
+  locked = false,
+  hint = null,
+  onPick,
+  onMove,
+}: Props) {
   const box = useRef<HTMLDivElement>(null)
   // Both belong to one position, so they stop counting as soon as the board changes.
   const [picked, setPicked] = useState<{ fen: string; square: Square } | null>(null)
   const [promoting, setPromoting] = useState<{ fen: string; options: Move[] } | null>(null)
-  const selected = picked?.fen === fen ? picked.square : null
-  const promotions = promoting?.fen === fen ? promoting.options : null
+  const selected = !locked && picked?.fen === fen ? picked.square : null
+  const promotions = !locked && promoting?.fen === fen ? promoting.options : null
   const targets = selected ? movesFrom(fen, selected) : []
   const turn = fen.split(' ')[1]
 
@@ -68,6 +83,7 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
   }
 
   function click(square: Square) {
+    if (locked) return
     const options = targets.filter(({ to }) => to === square)
     if (options.length > 0) return void choose(options)
     // Not the piece the library reports: that one lags behind while pieces are still moving.
@@ -78,6 +94,7 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
 
   const squareStyles: Record<string, object> = {}
   if (last) squareStyles[last.from] = squareStyles[last.to] = HIGHLIGHT
+  if (hint) squareStyles[hint] = HINT
   if (selected) squareStyles[selected] = SELECTED
   for (const { to, captured } of targets) {
     squareStyles[to] = { ...squareStyles[to], ...(captured ? RING : dot('16%')) }
@@ -85,7 +102,11 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
 
   return (
     <div className="board-frame">
-      <div className={exploring ? 'board exploring' : 'board'} data-turn={turn} ref={box}>
+      <div
+        className={exploring ? 'board exploring' : 'board'}
+        data-turn={locked ? 'none' : turn}
+        ref={box}
+      >
         <Chessboard
           options={{
             id: 'review',
@@ -96,7 +117,7 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
             // Below this, a shaky click still counts as a click.
             dragActivationDistance: 5,
             animationDurationInMs: 200,
-            canDragPiece: ({ piece }) => piece.pieceType.startsWith(turn!),
+            canDragPiece: ({ piece }) => !locked && piece.pieceType.startsWith(turn!),
             onPieceDrag: ({ square }) => square && pick(square as Square),
             onPieceDragCancel: () => setPicked(null),
             onPieceDrop: ({ sourceSquare, targetSquare }) =>

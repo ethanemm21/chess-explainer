@@ -33,9 +33,9 @@ export function App({ startEngine = startBrowserEngine }: Props) {
   const [visit, setVisit] = useState(0)
 
   const gameRoute = route.page === 'game' || route.page === 'pasted' ? route : null
-  const atOpenings = route.page === 'openings' || route.page === 'opening'
-  const opening =
-    route.page === 'opening' ? OPENINGS.find(({ slug }) => slug === route.slug) : undefined
+  const slug = route.page === 'opening' || route.page === 'practice' ? route.slug : null
+  const atOpenings = route.page === 'openings' || slug !== null
+  const opening = OPENINGS.find((opening) => opening.slug === slug)
   // The review stays open behind the openings, so Back returns to the same place in it.
   const isOpen = opened && (atOpenings || (gameRoute && pathOf(opened.route) === pathOf(gameRoute)))
   const review = isOpen ? opened : null
@@ -145,6 +145,7 @@ export function App({ startEngine = startBrowserEngine }: Props) {
           <OpeningPage
             key={opening.slug}
             opening={opening}
+            practicing={route.page === 'practice'}
             engine={engine}
             onNavigate={navigate}
             game={review?.route ?? null}
@@ -164,8 +165,11 @@ export function App({ startEngine = startBrowserEngine }: Props) {
 
 function pageTitle(route: Route, game: Game | undefined, opening: Opening | undefined): string {
   const name = 'Chess Explainer'
-  if (opening) return `${opening.name} - ${name}`
-  if (route.page === 'openings' || route.page === 'opening') return `Openings - ${name}`
+  if (opening) {
+    return `${route.page === 'practice' ? 'Practice: ' : ''}${opening.name} - ${name}`
+  }
+  if (route.page === 'openings' || route.page === 'opening' || route.page === 'practice')
+    return `Openings - ${name}`
   if (route.page === 'games') return `${route.username}'s games - ${name}`
   if (game) return `${playerName(game, 'w')} vs ${playerName(game, 'b')} - ${name}`
   return name

@@ -19,10 +19,12 @@ interface Props {
   prepared: ReadonlyMap<string, Line>
   /** Set while looking at a branch, to return to the line it came from. */
   onLeaveBranch: (() => void) | null
+  onPractice?: (() => void) | undefined
 }
 
 /** Tells the story of the line on the board, one move at a time, up to why it works. */
-export function LineStory({ open, step, loading, onGo, onBranch, prepared, onLeaveBranch }: Props) {
+export function LineStory(props: Props) {
+  const { open, step, loading, onGo, onBranch, prepared, onLeaveBranch, onPractice } = props
   const { question, line, idea } = open
   const { text, note, whiteLead } = line.steps[step]!
   const isLast = step === line.steps.length - 1
@@ -76,6 +78,11 @@ export function LineStory({ open, step, loading, onGo, onBranch, prepared, onLea
                   ))}
                 </ul>
               </>
+            )}
+            {onPractice && (
+              <button type="button" className="watch" onClick={onPractice}>
+                Practice this line
+              </button>
             )}
           </div>
         )}

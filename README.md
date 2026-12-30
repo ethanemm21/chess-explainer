@@ -8,7 +8,8 @@ Explains chess game reviews to beginners. It answers the question you actually h
 2. Stockfish checks every move, in your browser, and picks out the key moments: misses, mistakes and good sacrifices.
 3. Open one and ask "What if they...?" to see the natural reply play out on the board, one plain sentence per move.
 
-It also explains 24 openings: the goal, the main lines, what beginners play, and the common traps.
+It also explains 24 openings: the goal, the main lines, what beginners play, and the common traps. In practice mode you play one
+from memory, and the app shows you why when a move goes wrong.
 
 Every score, and every line that shows a mistake being punished, comes from Stockfish. The known moves of the openings come
 from real games. No account and no server needed.

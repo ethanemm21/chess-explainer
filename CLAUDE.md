@@ -40,7 +40,7 @@ npm run build      # static files in dist/
 - `src/chesscom/`: chess.com API client and game list
 - `src/engine/`: UCI parser, worker client, search queue, scores
 - `src/review/`: thresholds, key moments, natural replies, lines, your own moves, sentences
-- `src/openings/`: the openings, their descriptions and lines, and finding the opening of a game
+- `src/openings/`: the openings, their descriptions and lines, finding the opening of a game, and practice
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
@@ -129,6 +129,22 @@ The review stays open, hidden, behind the opening pages so that Back returns to 
 
 `useExplorer.ts` and `BoardColumn.tsx` run the board for both reviews and openings.
 
+### Practice mode
+
+You play an opening from memory and the app plays the other side. `practice.ts` holds the rules of a round, without React.
+`usePractice.ts` runs it, and `PracticePage.tsx` shows it in place of the opening page, which stays open but hidden.
+
+- Practiced are the main lines, and traps where the *other* side makes the mistake (at most 3 moves are asked). Less common
+  lines are left out, because after the first move they are Stockfish's choice and not known opening moves.
+- A mix starts after the opening's own moves, with a random line. Where main lines split on your move, each of them is right.
+  On the way to a trap, moves that no main line teaches are played for you.
+- Any other move goes to Stockfish. As good as its best (`GOOD_TRY`) is not a mistake. Never show or name the right move,
+  an evaluation or "Best move" during a round, except when a hint is asked for.
+- A round without a mistake or a hint earns a tick. `progress.ts` keeps ticks in localStorage by the line's exact moves, so a
+  line that changes loses its tick.
+
+Spell it "practice" everywhere, also as a verb.
+
 ### Engine settings
 
 Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first
@@ -155,7 +171,8 @@ Changing a node count or threshold can change the lines. Reread them for `exampl
 - `/{username}/games`: that player's games
 - `/{username}/games/{year}/{month}/{chess.com game id}`: one game. Not "5th most recent", because that changes with every
   new game. The month is there so a link needs only one request.
-- `/openings` and `/openings/{name}`: the list, and one opening. `/openings/games` is still a player called "openings".
+- `/openings`, `/openings/{name}` and `/openings/{name}/practice`: the list, one opening, and playing it from memory.
+  `/openings/games` is still a player called "openings".
 - `/pasted-game`: a pasted game, kept in that tab only. Never put the PGN in the address.
 
 Opening a link shows its address to the host, so the username and game id reach Cloudflare. Nothing else may go in there.
@@ -171,4 +188,4 @@ Publishing removes the old files, so a page that was already open can ask for on
 
 ## Later versions
 
-AI wording, screenshots, Lichess lookup, practising an opening from memory.
+AI wording, screenshots, Lichess lookup, practicing how to avoid your own common mistakes in an opening.
