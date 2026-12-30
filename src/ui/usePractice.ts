@@ -6,6 +6,7 @@ import {
   answer,
   draw,
   feedbackOn,
+  goAlong,
   isSettled,
   slip,
   startRound,
@@ -14,6 +15,7 @@ import {
   type Feedback,
   type Round,
 } from '../openings/practice'
+import { drillAfter } from '../practice/ownGames'
 import { evaluate } from '../review/analyze'
 import type { Line } from '../review/line'
 import { LINE_NODES } from '../review/thresholds'
@@ -22,7 +24,7 @@ import { prefersStillness, readingTime, useAutoplay } from './useAutoplay'
 
 /** Long enough to see your own move land before the answer comes. */
 const REPLY_DELAY = 700
-/** A little longer before a mistake, to see the position it is made in. */
+/** A little longer before the move an exercise starts with, to see the position it is made in. */
 const FIRST_DELAY = 1200
 
 /** A move that isn't in the line, and what Stockfish thinks of it. */
@@ -30,6 +32,8 @@ interface Tried {
   attempt: Attempt
   move: Move
   feedback: Feedback | null
+  /** Another good move, in an exercise where that is right as well. */
+  accepted: boolean
   /** How it gets punished. Only for a mistake, and it takes a little longer. */
   why: Line | null
 }
@@ -108,10 +112,10 @@ export function usePractice({ engine, first, onPracticed }: Options) {
       while (turnOf(last).by === 'app') last = advance(last)
       return goTo(last)
     }
-    const beforeMistake = round.drill.kind === 'trap' && round.at === round.drill.start
+    const beforeFirst = round.drill.kind !== 'main' && !round.mix && round.at === round.drill.start
     const delay = settled
       ? readingTime(round.played.at(-1)!)
-      : beforeMistake
+      : beforeFirst
         ? FIRST_DELAY
         : REPLY_DELAY
     const timer = setTimeout(() => goTo(advance(round)), delay)
@@ -132,6 +136,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
   }, [engine, asked])
 
   const attempted = tried?.attempt
+  const drill = round?.drill
   useEffect(() => {
     if (!attempted) return
     const controller = new AbortController()
@@ -144,7 +149,13 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     async function ask(attempted: Attempt) {
       const judgement = await judge(attempted, context)
       const feedback = feedbackOn(attempted.steps.at(-1)!.move, judgement)
-      show({ feedback })
+      const accepted = feedback.kind === 'good' && drill?.kind === 'own'
+      show({ feedback, accepted })
+      if (accepted) {
+        const next = await drillAfter(drill, attempted.steps, context)
+        signal.throwIfAborted()
+        return goTo(goAlong(round!, next))
+      }
       if (feedback.kind === 'good') return
       setRound((now) => now && slip(now))
       show({ why: await goOn(attempted, judgement, context) })
@@ -162,7 +173,13 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     const next = answer(round, move)
     if (next) return goTo(next)
     clear()
-    setTried({ attempt: attempt(move, round.played, 'yours'), move, feedback: null, why: null })
+    setTried({
+      attempt: attempt(move, round.played, 'yours'),
+      move,
+      feedback: null,
+      accepted: false,
+      why: null,
+    })
   }
 
   /** First points at the piece. Asked again, it plays the move. */
@@ -174,6 +191,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     setRound(slip(round))
   }
 
+  const accepted = tried?.accepted === true && error === null
   const judging = tried !== null && tried.feedback === null && error === null
   const shown = why ? why.steps[watching!] : over ? round!.played[looking] : round?.played.at(-1)
   return {
@@ -181,16 +199,20 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     turn,
     over,
     /** The position on the board, and the move that led to it. */
-    fen: judging ? tried.move.after : (shown?.move.after ?? round?.drill.line.start ?? null),
-    last: judging ? tried.move : shown?.move,
+    fen:
+      judging || accepted
+        ? tried!.move.after
+        : (shown?.move.after ?? round?.drill.line.start ?? null),
+    last: judging || accepted ? tried!.move : shown?.move,
     step: shown,
-    canMove: question !== null && !judging && !why,
+    canMove: question !== null && !judging && !accepted && !why,
     question,
     play,
     hint,
     hinted,
     tried,
     judging,
+    accepted,
     error,
     why,
     watching,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PgnError } from '../chess/game'
 import { LookupError, PlayerGames } from '../chesscom/client'
 import type { GameSummary } from '../chesscom/games'
+import type { Route } from './routes'
 
 const REMEMBERED = 'chess-explainer.username'
 
@@ -29,9 +30,10 @@ interface Props {
   username: string | null
   onSearch: (username: string) => void
   onOpen: (username: string, game: GameSummary) => void
+  onNavigate: (to: Route) => void
 }
 
-export function UsernameSearch({ username, onSearch, onOpen }: Props) {
+export function UsernameSearch({ username, onSearch, onOpen, onNavigate }: Props) {
   const [typed, setTyped] = useState(() => username ?? remembered())
   const [player, setPlayer] = useState<PlayerGames | null>(null)
   const [games, setGames] = useState<GameSummary[]>([])
@@ -129,6 +131,15 @@ export function UsernameSearch({ username, onSearch, onOpen }: Props) {
 
       {username !== null && (
         <>
+          {games.length > 0 && (
+            <button
+              type="button"
+              className="show-better"
+              onClick={() => onNavigate({ page: 'own-games', username })}
+            >
+              Practice from these games
+            </button>
+          )}
           {games.length > 0 && (
             <ul className="games" aria-label="Games">
               {games.map((game) => (

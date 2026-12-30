@@ -11,6 +11,8 @@ Explains chess game reviews to beginners. It answers the question you actually h
 It also explains 24 openings: the goal, the main lines, what beginners play, and the common traps. In practice mode you play one
 from memory, and the app shows you why when a move goes wrong.
 
+It can also look through your recent chess.com games for openings that went wrong, and let you practice those positions.
+
 Every score, and every line that shows a mistake being punished, comes from Stockfish. The known moves of the openings come
 from real games. No account and no server needed.
 

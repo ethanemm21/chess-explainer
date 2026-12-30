@@ -2,6 +2,7 @@ import { Chess } from 'chess.js'
 import { expect } from 'vitest'
 import { loadGame, type Game } from '../src/chess/game'
 import type { Engine } from '../src/engine/engine'
+import { OPENINGS } from '../src/openings/catalog'
 import { evaluateGame } from '../src/review/analyze'
 import type { Idea } from '../src/review/ideas'
 import type { Line } from '../src/review/line'
@@ -38,3 +39,5 @@ export function checkLine(line: Line, idea: Idea) {
 }
 
 export const sans = (line: Line) => line.steps.map(({ move }) => move.san).join(' ')
+
+export const openingNamed = (slug: string) => OPENINGS.find((opening) => opening.slug === slug)!

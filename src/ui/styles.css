@@ -894,3 +894,29 @@ h3 {
     font-size: 1.1rem;
   }
 }
+
+.own-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.own-intro {
+  margin: 0 0 0.75rem;
+}
+
+.own-game {
+  margin-top: 0.75rem;
+}
+
+.own-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

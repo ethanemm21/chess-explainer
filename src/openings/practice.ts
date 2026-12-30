@@ -9,11 +9,14 @@ import { replay } from './lines'
 /** After a trap, this many moves are asked. The rest of Stockfish's line plays by itself. */
 const TRAP_QUESTIONS = 3
 
-/** A line to play from memory: a main line, or the punishment of a mistake by the other side. */
+/**
+ * A line to play from memory: a main line, or the punishment of a mistake by the other side.
+ * Or a position from the visitor's own games, where any good move is right.
+ */
 export interface Drill {
   /** The exact moves, so a line that changes counts as a new one. */
   id: string
-  kind: 'main' | 'trap'
+  kind: 'main' | 'trap' | 'own'
   line: Line
   /** The side the visitor plays. */
   side: Color
@@ -103,6 +106,9 @@ export function advance(round: Round): Round {
   return step ? { ...round, at: round.at + 1, played: [...round.played, step] } : round
 }
 
+/** The visitor found another good move, and the drill now goes on from there. */
+export const goAlong = (round: Round, drill: Drill): Round => advance({ ...round, drill })
+
 /** Remembers that the move to find now went wrong, or needed a hint. */
 export const slip = (round: Round): Round => ({
   ...round,
@@ -114,10 +120,14 @@ export const isPunishing = ({ drill, at }: Round) => drill.kind === 'trap' && at
 
 /** Every question has been answered, and the rest of the line only shows how it ends. */
 export const isSettled = (round: Round) =>
-  isPunishing(round) && round.at > Math.max(...round.drill.asks)
+  round.drill.kind !== 'main' && round.at > Math.max(...round.drill.asks)
 
 /** A random line, but not the same one twice in a row. */
-export function draw(drills: readonly Drill[], previous: string | null, random = Math.random) {
+export function draw<T extends { id: string }>(
+  drills: readonly T[],
+  previous: string | null,
+  random = Math.random,
+): T | undefined {
   const fresh = drills.filter(({ id }) => id !== previous)
   return pick(fresh.length > 0 ? fresh : drills, random)
 }

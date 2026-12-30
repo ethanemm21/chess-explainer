@@ -17,7 +17,12 @@ export function GamePicker({ username, onSearch, onOpen, onPaste, onNavigate }: 
   return (
     <div className="picker">
       <p className="intro">See why the big moments in your game mattered.</p>
-      <UsernameSearch username={username} onSearch={onSearch} onOpen={onOpen} />
+      <UsernameSearch
+        username={username}
+        onSearch={onSearch}
+        onOpen={onOpen}
+        onNavigate={onNavigate}
+      />
       <PasteForm onPaste={onPaste} />
       <section className="card">
         <h2>Learn an opening</h2>

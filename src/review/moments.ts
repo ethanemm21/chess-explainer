@@ -84,7 +84,7 @@ function settledMaterial(evaluation: Evaluation, side: Color): number | null {
 /**
  * Finds the moves worth explaining. `quick` holds one evaluation for each
  * position. Anything that looks interesting there is searched again, deeper,
- * and only kept if it still holds up.
+ * and only kept if it still holds up. `side` limits the search to one player's moves.
  */
 export async function findMoments(
   engine: Engine,
@@ -92,8 +92,10 @@ export async function findMoments(
   quick: readonly Evaluation[],
   onProgress: (progress: { done: number; total: number; moments: Moment[] }) => void,
   signal: AbortSignal,
+  side?: Color,
 ): Promise<Moment[]> {
   const candidates = game.moves.flatMap((move, index) => {
+    if (side && move.color !== side) return []
     const drop = dropFor(move, quick[index]!, quick[index + 1]!)
     const chance = chanceFor(quick[index + 1]!, move.color)
     // The quick pass is rough, so allow some room before ruling a sacrifice out.

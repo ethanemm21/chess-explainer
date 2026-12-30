@@ -41,6 +41,7 @@ npm run build      # static files in dist/
 - `src/engine/`: UCI parser, worker client, search queue, scores
 - `src/review/`: thresholds, key moments, natural replies, lines, your own moves, sentences
 - `src/openings/`: the openings, their descriptions and lines, finding the opening of a game, and practice
+- `src/practice/`: finding positions to practice in someone's own games
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
@@ -145,6 +146,19 @@ You play an opening from memory and the app plays the other side. `practice.ts` 
 
 Spell it "practice" everywhere, also as a verb.
 
+### Practice from your own games
+
+`src/practice/ownGames.ts` looks at the first 12 moves of the 30 newest games (30 more on request) and keeps the player's own
+misses and mistakes, found with the same rules as key moments. `useOwnGames.ts` runs the search, `OwnGamesPage.tsx` shows it.
+
+- Bullet is left out. At most 2 positions per game. There must be a move that keeps the player in the game (`OWN_FLOOR`).
+- The same position is one exercise, whatever was played there. Repeated ones come first, then games that weren't won.
+- The other side's move is shown first. Never say or hint before the answer that it was a mistake: the owner asked for that.
+- Any move as good as Stockfish's best is right, and Stockfish goes on from there. At most 3 moves are asked.
+- "Left our lines" means the lines on the opening's page. Don't call such a move unusual, because we list only some moves.
+- Never say that a mistake lost the game, or how well someone scores in an opening. A few games don't show that.
+- Ticks are kept in localStorage by position only, without names or games.
+
 ### Engine settings
 
 Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first
@@ -171,6 +185,7 @@ Changing a node count or threshold can change the lines. Reread them for `exampl
 - `/{username}/games`: that player's games
 - `/{username}/games/{year}/{month}/{chess.com game id}`: one game. Not "5th most recent", because that changes with every
   new game. The month is there so a link needs only one request.
+- `/{username}/games/practice`: practice from that player's games
 - `/openings`, `/openings/{name}` and `/openings/{name}/practice`: the list, one opening, and playing it from memory.
   `/openings/games` is still a player called "openings".
 - `/pasted-game`: a pasted game, kept in that tab only. Never put the PGN in the address.
@@ -188,4 +203,5 @@ Publishing removes the old files, so a page that was already open can ask for on
 
 ## Later versions
 
-AI wording, screenshots, Lichess lookup, practicing how to avoid your own common mistakes in an opening.
+What beginners really play when they leave the main lines (from Lichess's public games) as practice in every opening, AI
+wording, screenshots, Lichess lookup, practicing how to avoid your own common mistakes in an opening.

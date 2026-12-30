@@ -46,3 +46,6 @@ export const CLEARLY_BETTER = 65
 export const LEVEL = 10
 /** A reply this much worse than the best one is a poor choice even if the game goes on. */
 export const POOR_REPLY = 10
+
+/** A position from someone's own games needs a move that leaves at least this chance. */
+export const OWN_FLOOR = 40

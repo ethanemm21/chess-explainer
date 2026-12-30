@@ -4,6 +4,8 @@ export type Route =
   | { page: 'games'; username: string }
   /** `month` is how chess.com files games ("2026/12"), so a link needs only one request. */
   | { page: 'game'; username: string; month: string; id: string }
+  /** Practice from that player's own games. */
+  | { page: 'own-games'; username: string }
   | { page: 'openings' }
   | { page: 'opening'; slug: string }
   /** Playing an opening from memory. */
@@ -27,6 +29,8 @@ export function pathOf(route: Route): string {
       return `/openings/${route.slug}/practice`
     case 'games':
       return `/${encodeURIComponent(route.username)}/games`
+    case 'own-games':
+      return `/${encodeURIComponent(route.username)}/games/practice`
     case 'game':
       return `/${encodeURIComponent(route.username)}/games/${route.month}/${route.id}`
   }
@@ -42,10 +46,11 @@ export function parseRoute(path: string): Route {
     if (!slug) return { page: 'openings' }
     return { page: practice ? 'practice' : 'opening', slug }
   }
-  const match = /^\/([^/]+)(?:\/games(?:\/(\d{4}\/\d{2})\/(\d+))?)?\/?$/.exec(path)
+  const match = /^\/([^/]+)(?:\/games(?:\/(\d{4}\/\d{2})\/(\d+)|\/(practice))?)?\/?$/.exec(path)
   const username = match && decode(match[1]!)
   if (!username) return { page: 'home' }
-  const [, , month, id] = match
+  const [, , month, id, practice] = match
+  if (practice) return { page: 'own-games', username }
   return month && id ? { page: 'game', username, month, id } : { page: 'games', username }
 }
 

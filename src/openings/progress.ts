@@ -45,6 +45,29 @@ function read(): Record<string, Saved> {
   }
 }
 
+const OWN = 'chess-explainer.practiced-positions'
+/** The oldest ticks go first. */
+const MOST_KEPT = 1000
+
+/** Practiced positions from the visitor's own games. No names or games, only positions. */
+export function practicedPositions(): ReadonlySet<string> {
+  try {
+    const found: unknown = JSON.parse(localStorage.getItem(OWN) ?? '[]')
+    return new Set(Array.isArray(found) ? found.filter((id) => typeof id === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+export function markPosition(id: string) {
+  try {
+    const ids = [...new Set(practicedPositions()).add(id)].slice(-MOST_KEPT)
+    localStorage.setItem(OWN, JSON.stringify(ids))
+  } catch {
+    // Practicing works without it.
+  }
+}
+
 const isSaved = (value: unknown): value is Saved => {
   const { done, of } = (value ?? {}) as Partial<Saved>
   return (
