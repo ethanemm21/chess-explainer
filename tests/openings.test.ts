@@ -88,6 +88,7 @@ it('shows how 4... e6 in the Tal Variation of the Caro-Kann loses a bishop', asy
   const line = await openLine(opening, trap, { engine, signal: new AbortController().signal })
   expect(line.steps[8]).toMatchObject({ move: { san: 'g4' }, source: 'stockfish' })
   expect(line.outcome.prize).toBe('White wins a bishop for a pawn')
+  expect(line.outcome.changes).toContain('White has 1 piece off its starting square, against 0.')
 })
 
 it.each([

@@ -129,7 +129,9 @@ function boardChanges(start: string, moves: readonly Move[], side: Color): strin
 
   const [ours, theirs] = [activePieces(after, side), activePieces(after, them)]
   if (ours > theirs && ours > activePieces(before, side)) {
-    changes.push(`${us} has ${ours} pieces off their starting squares, against ${theirs}.`)
+    const active =
+      ours === 1 ? '1 piece off its starting square' : `${ours} pieces off their starting squares`
+    changes.push(`${us} has ${active}, against ${theirs}.`)
   }
 
   const couldCastle = (chess: Chess) => Object.values(chess.getCastlingRights(them)).some(Boolean)
