@@ -42,7 +42,7 @@ const KNOWN_TRAPS = {
   'french-defence': [[null, 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4']],
   'caro-kann-defence': [
     [null, 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6'],
-    [null, 'e4 c6 d4 d5 e5 Bf5 h4 e6'],
+    ['Tal Variation', 'e4 c6 d4 d5 e5 Bf5 h4 e6'],
   ],
   'philidor-defence': [['Légal Trap', 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1']],
   'queens-gambit-declined': [['Elephant Trap', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5']],

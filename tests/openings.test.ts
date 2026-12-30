@@ -77,6 +77,19 @@ it.each([
   expect(openingOf(loadGame(pgn))?.name).toBe(name)
 })
 
+it('shows how 4... e6 in the Tal Variation of the Caro-Kann loses a bishop', async () => {
+  const opening = OPENINGS.find(({ slug }) => slug === 'caro-kann-defence')!
+  const { lines, searches } = dataOf(opening.slug)
+  const trap = lines.find(({ name, kind }) => kind === 'trap' && name === 'Tal Variation')!
+  expect(describeLine(trap)).toEqual({ title: 'After 4. h4: 4... e6', detail: 'Tal Variation' })
+
+  const { engine } = startScriptedEngine()
+  engine.learn(searches)
+  const line = await openLine(opening, trap, { engine, signal: new AbortController().signal })
+  expect(line.steps[8]).toMatchObject({ move: { san: 'g4' }, source: 'stockfish' })
+  expect(line.outcome.prize).toBe('White wins a bishop for a pawn')
+})
+
 it.each([
   [0.71, 'most beginners play this here'],
   [0.48, 'about half of beginners play this here'],
