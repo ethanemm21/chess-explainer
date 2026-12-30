@@ -57,7 +57,7 @@ export function OpeningPage({ opening, engine, onNavigate, game }: Props) {
       setError(
         problem instanceof EngineError
           ? problem.message
-          : "The lines couldn't be loaded. Check your connection and reload the page.",
+          : "The lines couldn't be loaded. The site may have just been updated, or you may be offline. Reload the page to try again.",
       )
     })
     return () => controller.abort()

@@ -6,6 +6,34 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
     <title>Chess Explainer</title>
+    <script>
+      // Publishing replaces the site's files, so a page from before it can ask for one that is gone.
+      // This is here and not in the app, because the app itself can be the missing file.
+      {
+        const reload = async () => {
+          try {
+            // At most once a minute, so a file that stays missing can't keep reloading the page.
+            if (Date.now() - Number(sessionStorage.getItem('reloaded-at')) < 60_000) return
+            // Without a connection, reloading would only lose the page.
+            const answer = await fetch('/', { cache: 'no-store' })
+            if (!answer.ok) return
+            sessionStorage.setItem('reloaded-at', String(Date.now()))
+            // Switching to the new files takes a moment.
+            setTimeout(() => location.reload(), 2000)
+          } catch {
+            // Offline, or nothing can be saved. The app shows a message instead.
+          }
+        }
+        addEventListener('vite:preloadError', reload)
+        addEventListener(
+          'error',
+          ({ target }) => {
+            if (target.tagName === 'SCRIPT' || target.tagName === 'LINK') reload()
+          },
+          true,
+        )
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

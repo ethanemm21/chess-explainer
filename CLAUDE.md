@@ -166,6 +166,9 @@ Cloudflare builds and publishes every push to `main`, so run all tests before pu
 Cloudflare dashboard as a Worker that only serves static files: build command `npm run build`, deploy command
 `npx wrangler deploy`. `wrangler.jsonc` holds the settings. Without it, Cloudflare guesses them on every build.
 
+Publishing removes the old files, so a page that was already open can ask for one that is gone. A small script in
+`index.html` then reloads the page, at most once a minute and only when the site answers.
+
 ## Later versions
 
 AI wording, screenshots, Lichess lookup, practising an opening from memory.
