@@ -45,7 +45,11 @@ export function LineStory({ open, step, loading, onGo, onBranch, prepared, onLea
         {note && <p className="note">{note}</p>}
         {isLast && (
           <div className={`outcome-card ends-${outcome.kind}`}>
-            {failed && <h3>Why this doesn't work for {them}</h3>}
+            {idea.id === 'opening' ? (
+              <h3>Where this leads</h3>
+            ) : (
+              failed && <h3>Why this doesn't work for {them}</h3>
+            )}
             <p className="outcome-text">{outcome.text}</p>
             {example && (
               <>

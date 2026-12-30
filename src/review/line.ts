@@ -21,8 +21,8 @@ import {
 
 export interface Step extends Description {
   move: Move
-  /** Who chose it: played in the game, a reply we asked about, the visitor, or Stockfish. */
-  source: 'game' | 'reply' | 'yours' | 'stockfish'
+  /** Who chose it: played in the game, an opening's known move, a reply we asked about, the visitor, or Stockfish. */
+  source: 'game' | 'book' | 'reply' | 'yours' | 'stockfish'
   /** Points White is ahead by after this move. */
   whiteLead: number
   /** Set when things look better for the other side than they are. */

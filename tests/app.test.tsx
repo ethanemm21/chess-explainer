@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { loadGame } from '../src/chess/game'
 import { App } from '../src/ui/App'
-import { exampleGame } from './fixtures'
+import { exampleGame, operaGame } from './fixtures'
 import { mockChessCom } from './mockChessCom'
 import { startScriptedEngine } from './scriptedEngine'
 
@@ -275,3 +275,44 @@ it('keeps a pasted game through a refresh, but only in that tab', async () => {
   openAt('/pasted-game')
   expect(await screen.findByRole('alert')).toHaveTextContent('Paste the PGN again')
 })
+
+it('explains an opening, plays a trap, and lets you try your own move', async () => {
+  const user = userEvent.setup()
+  openAt('/')
+  await user.click(screen.getByRole('link', { name: 'See the openings' }))
+  expect(window.location.pathname).toBe('/openings')
+  await user.click(screen.getByRole('link', { name: /^Italian Game/ }))
+  expect(window.location.pathname).toBe('/openings/italian-game')
+  expect(document.title).toBe('Italian Game - Chess Explainer')
+  expect(position()).toHaveTextContent('3. Bc4')
+  expect(screen.getByRole('heading', { name: 'Your plan' })).toBeVisible()
+
+  const traps = (await screen.findByRole('heading', { name: 'Traps you can set' })).parentElement!
+  const trap = within(traps).getAllByRole('button')[0]!
+  // The lines get ready one after another.
+  await waitFor(() => expect(trap).toBeEnabled(), { timeout: 8000 })
+  expect(trap).toHaveTextContent(/^After .*beginners.*White (wins|can force)/)
+  await user.click(trap)
+  await user.keyboard('{End}')
+  expect(screen.getByRole('heading', { name: "Why this doesn't work for Black" })).toBeVisible()
+
+  await user.keyboard('{Home}')
+  await user.click(square('d7'))
+  await user.click(square('d5'))
+  expect(screen.getByRole('heading', { name: 'You tried 1... d5' })).toBeVisible()
+  await user.click(screen.getByRole('link', { name: /All openings/ }))
+  expect(screen.getByRole('link', { name: /^Slav Defence/ })).toBeVisible()
+}, 20_000)
+
+it('offers the opening of a game, and Back returns to the same place in it', async () => {
+  const user = await paste(operaGame)
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(position()).toHaveTextContent('2. Nf3')
+  await user.click(screen.getByRole('link', { name: 'Read about it' }))
+  expect(window.location.pathname).toBe('/openings/philidor-defence')
+  // The keys now belong to the opening, not to the game behind it.
+  await user.keyboard('{ArrowLeft}')
+  await user.click(screen.getByRole('link', { name: /Back to your game/ }))
+  expect(window.location.pathname).toBe('/pasted-game')
+  expect(position()).toHaveTextContent('2. Nf3')
+}, 20_000)

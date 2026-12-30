@@ -13,8 +13,12 @@ React, TypeScript, Vite, chess.js, react-chessboard, and Stockfish.js (lite, sin
    - Only the UCI parser may create an engine line. Every line is replayed through chess.js; an illegal one is dropped.
    - Say a reply is "punished" only when Stockfish confirms it. If the reply is fine, say that.
    - Checkmate and stalemate come from the rules of chess.
+   - Exception: the known moves of an opening come from Lichess's public games. Every score, and every line that shows a
+     mistake being punished, still comes from Stockfish.
 2. **No AI-written text yet.** Sentences are fixed templates filled with facts from the board. One plain-English sentence
    per move, no jargon, no guessed intentions.
+   - Exception: the opening descriptions in `src/openings/catalog.ts`. They are fixed text that the owner reads and
+     approves. Never change one, or add one, without asking.
 3. **No backend.** The browser may call chess.com's public API directly. Nothing else leaves the user's device.
 4. **The repo is public.** Remove usernames and game links from any PGN added as a test. Don't change its moves.
 
@@ -36,6 +40,7 @@ npm run build      # static files in dist/
 - `src/chesscom/`: chess.com API client and game list
 - `src/engine/`: UCI parser, worker client, search queue, scores
 - `src/review/`: thresholds, key moments, natural replies, lines, your own moves, sentences
+- `src/openings/`: the openings, their descriptions and lines, and finding the opening of a game
 - `src/ui/`: React components
 - `tests/fixtures/`: real PGNs. The chess.com response there is hand-written, not recorded.
 
@@ -97,6 +102,33 @@ still so the next move can be made by hand too. Its moves and ending are always 
 "Best move" marks Stockfish's choice for whatever is on the board, with the same node count as lines so the two agree. It is
 off at first, so it doesn't give away the answer.
 
+### Openings
+
+`catalog.ts` lists the openings. `data/` has one file per opening, loaded only when it is opened. **Never edit those files by
+hand.** They are made by two scripts:
+
+```bash
+# Counts moves in the first megabytes of a month of Lichess games (CC0). Behind a proxy, set NODE_USE_ENV_PROXY=1.
+node scripts/count-openings.mjs 2026-11 2000 counts.json
+# Picks lines and traps with Stockfish. The folder is a clone of github.com/lichess-org/chess-openings (CC0, names).
+node scripts/pick-openings.mjs counts.json chess-openings
+```
+
+- Main lines: what players rated 2000+ on Lichess play most.
+- Less common lines: what players under 1400 also play. Stockfish must not call them a mistake.
+- Traps: moves that at least 5% of players under 1400 play in that position, that lose 15+ chances, and where Stockfish then
+  wins material or gives checkmate. A few well-known traps are listed in the script, and must pass the same Stockfish check.
+  "Traps you can set" are the other side's mistakes, "Watch out" your own.
+
+Percentages count only games that reached that position. The files also hold Stockfish's own text for every search a page
+needs, so pages open at once. It goes through the UCI parser, and is ignored if `ENGINE_VERSION` differs. **After changing
+Stockfish, a node count or how lines are followed, run the second script again.**
+
+`identify.ts` finds a game's opening by position, so move order doesn't matter. The review only offers a quiet link to it.
+The review stays open, hidden, behind the opening pages so that Back returns to the same move.
+
+`useExplorer.ts` and `BoardColumn.tsx` run the board for both reviews and openings.
+
 ### Engine settings
 
 Fixed node counts and a reset between searches, so the same PGN always gives the same review. 100k nodes for the first
@@ -123,6 +155,7 @@ Changing a node count or threshold can change the lines. Reread them for `exampl
 - `/{username}/games`: that player's games
 - `/{username}/games/{year}/{month}/{chess.com game id}`: one game. Not "5th most recent", because that changes with every
   new game. The month is there so a link needs only one request.
+- `/openings` and `/openings/{name}`: the list, and one opening. `/openings/games` is still a player called "openings".
 - `/pasted-game`: a pasted game, kept in that tab only. Never put the PGN in the address.
 
 Opening a link shows its address to the host, so the username and game id reach Cloudflare. Nothing else may go in there.
@@ -135,4 +168,4 @@ Cloudflare dashboard as a Worker that only serves static files: build command `n
 
 ## Later versions
 
-AI wording, screenshots, Lichess lookup.
+AI wording, screenshots, Lichess lookup, practising an opening from memory.

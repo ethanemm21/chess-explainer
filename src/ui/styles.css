@@ -695,6 +695,117 @@ h3 {
   font-size: 0.9rem;
 }
 
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.site-nav a,
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+}
+
+.openings,
+.opening-side,
+.opening-page,
+.opening-header {
+  display: grid;
+  gap: 1rem;
+}
+
+.opening-header {
+  gap: 0.5rem;
+}
+
+.openings {
+  gap: 1.5rem;
+}
+
+.openings ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 0.6rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opening-card {
+  gap: 0.15rem;
+  height: 100%;
+  padding: 0.8rem 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.opening-card:hover {
+  border-color: var(--accent);
+}
+
+.risk {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.risk.low {
+  color: var(--win);
+}
+
+.risk.medium {
+  color: var(--miss);
+}
+
+.risk.high {
+  color: var(--loss);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.opening-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  color: var(--muted);
+}
+
+.opening-goal {
+  max-width: 44rem;
+  font-size: 1.15rem;
+}
+
+@media (min-width: 761px) {
+  /* The lists beside the board are long, so keep the board in view. */
+  .opening-page .board-column {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.opening-card {
+  align-content: start;
+}
+
+.about ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.source {
+  font-size: 0.85rem;
+}
+
 .verdict {
   font-weight: 600;
 }

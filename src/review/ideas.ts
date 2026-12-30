@@ -6,7 +6,7 @@ import { naturalReplies, type Reply } from './replies'
 
 /** A strong move to understand: why it works, whatever the other side tries. */
 export interface Idea {
-  id: 'better' | 'punish' | 'sacrifice' | 'try'
+  id: 'better' | 'punish' | 'sacrifice' | 'try' | 'opening' | 'trap'
   title: string
   /** The side the idea is good for. */
   side: Color

@@ -67,10 +67,11 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
     return true
   }
 
-  function click(square: Square, piece: string | undefined) {
+  function click(square: Square) {
     const options = targets.filter(({ to }) => to === square)
     if (options.length > 0) return void choose(options)
-    if (piece?.startsWith(turn!) && square !== selected) return pick(square)
+    // Not the piece the library reports: that one lags behind while pieces are still moving.
+    if (new Chess(fen).get(square)?.color === turn && square !== selected) return pick(square)
     setPromoting(null)
     setPicked(null)
   }
@@ -102,7 +103,7 @@ export function Board({ fen, flipped, last, arrows, exploring, onPick, onMove }:
               choose(
                 movesFrom(fen, sourceSquare as Square).filter(({ to }) => to === targetSquare),
               ),
-            onSquareClick: ({ square, piece }) => click(square as Square, piece?.pieceType),
+            onSquareClick: ({ square }) => click(square as Square),
             squareStyles,
             arrows,
           }}

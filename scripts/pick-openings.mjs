@@ -1,0 +1,422 @@
+// Picks each opening's lines and traps from the counted games, with Stockfish checking every one.
+// Usage: node scripts/pick-openings.mjs <counts file> <folder with Lichess's names list> [slug ...]
+// Names list (CC0): https://github.com/lichess-org/chess-openings
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Chess } from 'chess.js'
+import { createServer } from 'vite'
+
+const [countsFile, namesFolder, ...only] = process.argv.slice(2)
+const root = fileURLToPath(new URL('..', import.meta.url))
+const COPIES = 4
+
+/** A quick look at every move beginners play. What looks bad is then checked properly. */
+const LOOK_NODES = 50_000
+const SUSPICIOUS_DROP = 10
+/** Beginners must reach a position this often before we say how often a move is played there. */
+const ENOUGH_GAMES = 150
+/** A mistake counts as a trap when at least this share of beginners play it. */
+const TRAP_SHARE = 0.05
+/** The side that slipped must really be worse, not just less far ahead. */
+const TRAP_CEILING = 40
+const MOST_TRAPS = 4
+const MOST_LINES = 4
+const MAX_PLIES = 16
+/** So that one position doesn't fill the whole list. */
+const TRAPS_PER_POSITION = 2
+
+/** Well-known traps, up to the mistake. Only used when Stockfish agrees, by the same rules as the others. */
+const KNOWN_TRAPS = {
+  'ruy-lopez': [["Noah's Ark Trap", 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4']],
+  'kings-gambit': [[null, 'e4 e5 f4 Bc5 fxe5']],
+  'queens-gambit': [
+    ['Elephant Trap', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5'],
+    ['Lasker Trap', 'd4 d5 c4 e5 dxe5 d4 e3 Bb4 Bd2 dxe3 Bxb4'],
+  ],
+  'sicilian-defence': [
+    ['Siberian Trap', 'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3'],
+  ],
+  'french-defence': [[null, 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4']],
+  'caro-kann-defence': [
+    [null, 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6'],
+    [null, 'e4 c6 d4 d5 e5 Bf5 h4 e6'],
+  ],
+  'philidor-defence': [['Légal Trap', 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1']],
+  'queens-gambit-declined': [['Elephant Trap', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5']],
+  'dutch-defence': [[null, 'd4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 fxg3']],
+}
+
+const vite = await createServer({ root, server: { middlewareMode: true }, logLevel: 'error' })
+const load = (path) => vite.ssrLoadModule(path)
+const { OPENINGS } = await load('/src/openings/catalog.ts')
+const { Engine, searchKey } = await load('/src/engine/engine.ts')
+const { ENGINE_VERSION } = await load('/src/engine/store.ts')
+const { evaluate, chanceFor } = await load('/src/review/analyze.ts')
+const { BIG_DROP, GOOD_TRY, LINE_NODES, QUICK_NODES } = await load('/src/review/thresholds.ts')
+const { openLine } = await load('/src/openings/lines.ts')
+
+// --- Stockfish -------------------------------------------------------------
+
+const program = createRequire(import.meta.url).resolve('stockfish/bin/stockfish-19-lite-single.js')
+function startCopy() {
+  const child = spawn(process.execPath, [program], { stdio: ['pipe', 'pipe', 'ignore'] })
+  let rest = ''
+  return {
+    send: (command) => child.stdin.write(`${command}\n`),
+    onLine: (listener) =>
+      child.stdout.on('data', (chunk) => {
+        const lines = (rest + chunk).split('\n')
+        rest = lines.pop()
+        for (const line of lines) listener(line.trim())
+      }),
+    onError: (listener) => child.on('exit', listener),
+    close: () => child.kill(),
+  }
+}
+/** Everything Stockfish said. Kept between runs, because the same search always gives the same answer. */
+const cacheFile = join(root, 'node_modules/.cache', `openings-${ENGINE_VERSION}.json`)
+const heard = new Map(
+  existsSync(cacheFile) ? Object.entries(JSON.parse(readFileSync(cacheFile, 'utf8'))) : [],
+)
+function saveHeard() {
+  mkdirSync(join(root, 'node_modules/.cache'), { recursive: true })
+  writeFileSync(cacheFile, JSON.stringify(Object.fromEntries(heard)))
+}
+const recorder = {
+  get: async (key) => heard.get(key) ?? null,
+  put: (key, text) => void heard.set(key, text),
+}
+const engine = new Engine(Array.from({ length: COPIES }, startCopy), recorder)
+const { signal } = new AbortController()
+
+/** What the page asks Stockfish for one opening, so it can come with the app. */
+async function searchesFor(opening, lines) {
+  const keys = new Set()
+  const watched = {
+    search(fen, options) {
+      keys.add(searchKey(fen, options))
+      return engine.search(fen, options)
+    },
+  }
+  await score(play(opening.moves.split(' ')), QUICK_NODES, watched)
+  for (const data of lines) {
+    const line = await openLine(opening, data, { engine: watched, signal })
+    // The proof that it is a mistake, for the tests.
+    if (data.kind === 'trap') {
+      await score(play(data.moves.split(' ').slice(0, -1)), LINE_NODES, watched)
+    }
+    // The evaluation bar scores every step while the line plays.
+    const shown = line.steps.slice(line.opening, -1)
+    await Promise.all(shown.map(({ move }) => score(move.after, QUICK_NODES, watched)))
+  }
+  return Object.fromEntries([...keys].sort().map((key) => [key, heard.get(key)]))
+}
+
+// --- Games as positions, so every move order counts ------------------------
+
+const keyOf = (fen) => fen.split(' ').slice(0, 4).join(' ')
+const START = new Chess().fen()
+const positions = new Map()
+function positionAt(fen) {
+  const key = keyOf(fen)
+  if (!positions.has(key)) positions.set(key, { fen, beginners: 0, strong: 0, moves: new Map() })
+  return positions.get(key)
+}
+const counts = JSON.parse(readFileSync(countsFile, 'utf8'))
+function walk(fen, moves) {
+  const position = positionAt(fen)
+  for (const [san, [beginners, strong, next]] of Object.entries(moves)) {
+    const { after } = new Chess(fen).move(san)
+    const move = position.moves.get(san) ?? { san, beginners: 0, strong: 0, to: keyOf(after) }
+    move.beginners += beginners
+    move.strong += strong
+    position.beginners += beginners
+    position.strong += strong
+    position.moves.set(san, move)
+    positionAt(after)
+    walk(after, next)
+  }
+}
+walk(START, counts.moves)
+
+const names = new Map()
+for (const file of ['a', 'b', 'c', 'd', 'e']) {
+  const rows = readFileSync(join(namesFolder, `${file}.tsv`), 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1)
+  for (const row of rows) {
+    const [, name, pgn] = row.split('\t')
+    const chess = new Chess()
+    chess.loadPgn(pgn)
+    names.set(keyOf(chess.fen()), name.replaceAll('Defense', 'Defence'))
+  }
+}
+
+const play = (moves) => {
+  const chess = new Chess()
+  for (const san of moves) chess.move(san)
+  return chess.fen()
+}
+const share = (move, position, group) => (position[group] ? move[group] / position[group] : 0)
+
+/** Every position the opening leads to, how likely it is, and the usual way there. */
+function reachable(opening, group, atLeast) {
+  const start = opening.moves.split(' ')
+  const found = new Map([[keyOf(play(start)), { path: start, chance: 1 }]])
+  let layer = [...found.keys()]
+  while (layer.length > 0) {
+    const next = new Map()
+    for (const key of layer) {
+      const { path, chance } = found.get(key)
+      const position = positions.get(key)
+      if (!position || path.length >= 20) continue
+      for (const move of position.moves.values()) {
+        if (move[group] < atLeast || found.has(move.to)) continue
+        const reach = chance * share(move, position, group)
+        const known = next.get(move.to)
+        next.set(move.to, {
+          path: known && known.best >= reach ? known.path : [...path, move.san],
+          best: Math.max(known?.best ?? 0, reach),
+          chance: (known?.chance ?? 0) + reach,
+        })
+      }
+    }
+    for (const [key, value] of next) found.set(key, value)
+    layer = [...next.keys()]
+  }
+  return found
+}
+
+/** The parts of the deepest named position on the way, without the name of the opening itself. */
+function nameOf(moves, from, opening) {
+  let name = null
+  const chess = new Chess()
+  moves.forEach((san, index) => {
+    chess.move(san)
+    if (index + 1 >= from) name = names.get(keyOf(chess.fen())) ?? name
+  })
+  if (!name) return []
+  const [family, rest = ''] = name.split(': ')
+  const [own] = (names.get(keyOf(play(opening.moves.split(' ')))) ?? '').split(': ')
+  const parts = rest.split(', ').filter((part) => part && part !== 'Main Line')
+  if (family === own || family === opening.name) return parts
+  // Another opening's name says little without its variation.
+  return [[family, ...parts.slice(0, 1)].join(', '), ...parts.slice(1)]
+}
+/** Lichess's names can be very long, so only as much of one as tells the lines apart. */
+function shortName(parts, used) {
+  for (let count = 1; count <= parts.length; count++) {
+    const name = parts.slice(0, count).join(', ')
+    if (used.has(name)) continue
+    used.add(name)
+    return name
+  }
+  return null
+}
+
+const score = (fen, nodes, by = engine) => evaluate(by, fen, { nodes, signal })
+async function dropOf(fen, san, nodes) {
+  const move = new Chess(fen).move(san)
+  const [before, after] = await Promise.all([score(fen, nodes), score(move.after, nodes)])
+  return {
+    before: chanceFor(before, move.color),
+    after: chanceFor(after, move.color),
+    drop: chanceFor(before, move.color) - chanceFor(after, move.color),
+  }
+}
+
+// --- Main lines: what strong players play most -----------------------------
+
+function mainLines(opening) {
+  const start = opening.moves.split(' ')
+  const extend = (path) => {
+    const moves = [...path]
+    // Don't stop in the middle of a trade.
+    while (moves.length < MAX_PLIES || (moves.length < 20 && moves.at(-1).includes('x'))) {
+      const position = positions.get(keyOf(play(moves)))
+      const best = [...(position?.moves.values() ?? [])].sort((a, b) => b.strong - a.strong)[0]
+      if (!best || best.strong < 20) break
+      moves.push(best.san)
+    }
+    return moves
+  }
+  const lines = [{ moves: extend(start) }]
+  const passes = (moves) => moves.map((_, index) => keyOf(play(moves.slice(0, index + 1))))
+  const shown = new Set(passes(lines[0].moves))
+  const options = []
+  for (const [key, { path, chance }] of reachable(opening, 'strong', 20)) {
+    if (path.length > start.length + 5) continue
+    const position = positions.get(key)
+    for (const move of position.moves.values()) {
+      const part = share(move, position, 'strong')
+      options.push({ path: [...path, move.san], reach: chance * part })
+    }
+  }
+  options.sort((a, b) => b.reach - a.reach)
+  for (const { path, reach } of options) {
+    if (lines.length === MOST_LINES || reach < 0.03) break
+    const text = path.join(' ')
+    const isKnown = ({ moves }) =>
+      `${moves.join(' ')} `.startsWith(`${text} `) || text.startsWith(moves.join(' '))
+    if (lines.some(isKnown)) continue
+    const moves = extend(path)
+    // Another move order that soon arrives in the same place isn't another line.
+    const passed = passes(moves)
+    if (passed.slice(path.length).some((key) => shown.has(key))) continue
+    for (const key of passed) shown.add(key)
+    lines.push({ moves })
+  }
+  const used = new Set()
+  const passed = new Set()
+  return lines.map(({ moves }, index) => {
+    // The first move that no line above has shown.
+    const keys = passes(moves)
+    const at = index === 0 ? start.length : keys.findIndex((key) => !passed.has(key)) + 1
+    for (const key of keys) passed.add(key)
+    return {
+      kind: 'main',
+      name: shortName(nameOf(moves, at, opening), used),
+      moves: moves.join(' '),
+      share: null,
+      at: index === 0 ? undefined : at,
+    }
+  })
+}
+
+// --- Less common lines: what else beginners play ----------------------------
+
+async function otherLines(opening, main) {
+  const start = opening.moves.split(' ')
+  const options = []
+  for (const [key, { path, chance }] of reachable(opening, 'beginners', 40)) {
+    if (path.length > start.length + 3) continue
+    const position = positions.get(key)
+    if (position.beginners < ENOUGH_GAMES) continue
+    for (const move of position.moves.values()) {
+      const part = share(move, position, 'beginners')
+      if (part < 0.04) continue
+      const text = [...path, move.san].join(' ')
+      if (main.some(({ moves }) => `${moves} `.startsWith(`${text} `))) continue
+      options.push({ text, part, reach: chance * part, fen: position.fen, san: move.san })
+    }
+  }
+  options.sort((a, b) => b.reach - a.reach)
+  const lines = []
+  const used = new Set()
+  for (const { text, part, fen, san } of options) {
+    if (lines.length === MOST_LINES) break
+    if (lines.some(({ moves }) => text.startsWith(`${moves} `))) continue
+    const { drop } = await dropOf(play(text.split(' ').slice(0, -1)), san, LOOK_NODES)
+    const isOurs = fen.split(' ')[1] === opening.side
+    // Never suggest a poor move of your own, and leave real mistakes to the traps.
+    if (drop > (isOurs ? GOOD_TRY : BIG_DROP)) continue
+    const moves = text.split(' ')
+    lines.push({
+      kind: 'other',
+      name: shortName(nameOf(moves, moves.length, opening), used),
+      moves: text,
+      share: round(part),
+    })
+  }
+  return lines
+}
+
+// --- Traps: mistakes beginners really make, that lose something -------------
+
+async function traps(opening) {
+  const found = reachable(opening, 'beginners', 20)
+  const candidates = []
+  for (const [key, { path, chance }] of found) {
+    const position = positions.get(key)
+    if (position.beginners < ENOUGH_GAMES) continue
+    for (const move of position.moves.values()) {
+      const part = share(move, position, 'beginners')
+      if (part >= TRAP_SHARE) {
+        candidates.push({ path, san: move.san, part, reach: chance * part })
+      }
+    }
+  }
+  const looked = await Promise.all(
+    candidates.map(async (one) => ({
+      ...one,
+      ...(await dropOf(play(one.path), one.san, LOOK_NODES)),
+    })),
+  )
+  const slips = new Set(
+    looked.filter(({ drop }) => drop >= BIG_DROP).map(({ path, san }) => [...path, san].join(' ')),
+  )
+  const isSound = (path) => !path.some((_, index) => slips.has(path.slice(0, index + 1).join(' ')))
+  const worst = looked
+    .filter(({ drop, after, path }) => drop >= SUSPICIOUS_DROP && after <= 45 && isSound(path))
+    .sort((a, b) => b.reach * b.drop - a.reach * a.drop)
+
+  const kept = []
+  const per = { w: 0, b: 0 }
+  const seen = new Set()
+  const known = (KNOWN_TRAPS[opening.slug] ?? []).map(([name, moves]) => ({
+    name,
+    path: moves.split(' ').slice(0, -1),
+    san: moves.split(' ').at(-1),
+    part: null,
+  }))
+  let checked = 0
+  for (const { path, san, part, name = null } of [...known, ...worst]) {
+    const mover = path.length % 2 === 0 ? 'w' : 'b'
+    if (per[mover] === MOST_TRAPS || checked === 60) continue
+    checked++
+    const from = keyOf(play(path))
+    if (kept.filter((other) => other.from === from).length === TRAPS_PER_POSITION) continue
+    const { drop, after } = await dropOf(play(path), san, LINE_NODES)
+    const data = {
+      kind: 'trap',
+      name,
+      moves: [...path, san].join(' '),
+      share: part && round(part),
+    }
+    const isMistake = drop >= BIG_DROP && after <= TRAP_CEILING
+    const line = isMistake && (await openLine(opening, data, { engine, signal }))
+    if (!line || !['checkmate', 'material'].includes(line.outcome.kind)) {
+      if (!part) console.log(`   not a trap for Stockfish: ${data.moves}`)
+      continue
+    }
+    // The same slip a move earlier or later teaches nothing new.
+    const same = `${mover} ${san} ${line.steps[path.length + 1]?.move.san}`
+    if (seen.has(same)) continue
+    seen.add(same)
+    per[mover]++
+    kept.push({ data, from })
+  }
+  return kept.map(({ data }) => data)
+}
+
+const round = (part) => Math.round(part * 1000) / 1000
+
+// --- All of it --------------------------------------------------------------
+
+mkdirSync(join(root, 'src/openings/data'), { recursive: true })
+async function pick(opening) {
+  const main = mainLines(opening)
+  const lines = [...main, ...(await otherLines(opening, main)), ...(await traps(opening))]
+  const searches = await searchesFor(opening, lines)
+  writeFileSync(
+    join(root, `src/openings/data/${opening.slug}.json`),
+    `${JSON.stringify({ engine: ENGINE_VERSION, lines, searches }, null, 1)}\n`,
+  )
+  saveHeard()
+  const { beginners, strong } = positions.get(keyOf(play(opening.moves.split(' '))))
+  console.log(`${opening.name}: ${beginners} beginners, ${strong} strong`)
+  for (const { kind, name, moves, share } of lines) console.log('  ', kind, share, name, '|', moves)
+}
+// A few openings at a time, because one alone often leaves copies of Stockfish waiting.
+const queue = OPENINGS.filter(({ slug }) => only.length === 0 || only.includes(slug))
+const worker = async () => {
+  for (let opening = queue.shift(); opening; opening = queue.shift()) await pick(opening)
+}
+await Promise.all([worker(), worker(), worker()])
+engine.close()
+await vite.close()
+process.exit(0)

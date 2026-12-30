@@ -26,6 +26,10 @@ export interface SearchOptions {
   signal?: AbortSignal
 }
 
+/** Two searches with the same key have the same answer. */
+export const searchKey = (fen: string, { nodes, only }: SearchOptions) =>
+  [fen, nodes, ...(only ? [...only].sort() : [])].join('|')
+
 interface Job {
   key: string
   fen: string
@@ -41,6 +45,7 @@ interface Job {
  */
 export class Engine {
   private readonly done = new Map<string, EngineLine>()
+  private readonly given = new Map<string, string>()
   private readonly running = new Set<string>()
   private readonly idle: Copy[]
   private working = 0
@@ -54,10 +59,15 @@ export class Engine {
     this.idle = transports.map((transport) => new Copy(transport, () => this.onCrash()))
   }
 
+  /** Takes in what the same Stockfish said earlier, by `searchKey`. It is checked like any answer. */
+  learn(answers: Readonly<Record<string, string>>) {
+    for (const [key, text] of Object.entries(answers)) this.given.set(key, text)
+  }
+
   /** The position must have at least one legal move. */
   search(fen: string, options: SearchOptions): Promise<EngineLine> {
     const only = options.only && [...options.only].sort()
-    const key = [fen, options.nodes, ...(only ?? [])].join('|')
+    const key = searchKey(fen, options)
     return new Promise((resolve, reject) => {
       if (this.failure) return reject(this.failure)
       const job: Job = { key, fen, options: { ...options, only }, resolve, reject }
@@ -114,7 +124,7 @@ export class Engine {
     this.running.add(key)
     this.working++
     try {
-      const saved = await this.saved.get(key)
+      const saved = this.given.get(key) ?? (await this.saved.get(key))
       let line = saved === null ? null : parseInfo(saved, fen)
       if (!line) {
         const answer = await copy.search(fen, options)

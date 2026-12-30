@@ -4,6 +4,10 @@ import { parseRoute, pathOf, type Route } from '../src/ui/routes'
 it.each<[string, Route]>([
   ['/', { page: 'home' }],
   ['/pasted-game', { page: 'pasted' }],
+  ['/openings', { page: 'openings' }],
+  ['/openings/slav-defence', { page: 'opening', slug: 'slav-defence' }],
+  // Someone could be called "openings".
+  ['/openings/games', { page: 'games', username: 'openings' }],
   ['/some_one-1/games', { page: 'games', username: 'some_one-1' }],
   ['/a%2Fb/games', { page: 'games', username: 'a/b' }],
   [

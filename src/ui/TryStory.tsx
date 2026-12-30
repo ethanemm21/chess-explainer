@@ -18,7 +18,7 @@ interface Props {
   trying: Trying
   error: string | null
   /** Where "Back" leads. */
-  origin: 'game' | 'key moment' | 'line'
+  origin: 'game' | 'key moment' | 'opening' | 'line'
   onGo: (step: number) => void
   onShowBetter: (move: Move) => void
   onLeave: () => void

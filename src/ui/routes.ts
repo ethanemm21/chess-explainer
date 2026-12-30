@@ -4,6 +4,8 @@ export type Route =
   | { page: 'games'; username: string }
   /** `month` is how chess.com files games ("2026/12"), so a link needs only one request. */
   | { page: 'game'; username: string; month: string; id: string }
+  | { page: 'openings' }
+  | { page: 'opening'; slug: string }
   /** The game itself is never put in the address. It stays in the tab it was pasted in. */
   | { page: 'pasted' }
 
@@ -15,6 +17,10 @@ export function pathOf(route: Route): string {
       return '/'
     case 'pasted':
       return '/pasted-game'
+    case 'openings':
+      return '/openings'
+    case 'opening':
+      return `/openings/${route.slug}`
     case 'games':
       return `/${encodeURIComponent(route.username)}/games`
     case 'game':
@@ -25,6 +31,11 @@ export function pathOf(route: Route): string {
 /** Anything that isn't one of our addresses leads to the first page. */
 export function parseRoute(path: string): Route {
   if (/^\/pasted-game\/?$/.test(path)) return { page: 'pasted' }
+  // A player called "openings" is still found at /openings/games.
+  const opening = /^\/openings(?:\/([a-z-]+))?\/?$/.exec(path)
+  if (opening && opening[1] !== 'games') {
+    return opening[1] ? { page: 'opening', slug: opening[1] } : { page: 'openings' }
+  }
   const match = /^\/([^/]+)(?:\/games(?:\/(\d{4}\/\d{2})\/(\d+))?)?\/?$/.exec(path)
   const username = match && decode(match[1]!)
   if (!username) return { page: 'home' }

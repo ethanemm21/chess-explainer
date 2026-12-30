@@ -3,10 +3,14 @@ import { loadGame, playerName, type Game } from '../chess/game'
 import type { GameSummary } from '../chesscom/games'
 import type { Engine } from '../engine/engine'
 import { startBrowserEngine } from '../engine/worker'
+import { OPENINGS, type Opening } from '../openings/catalog'
 import { GameLoader, keepPasted } from './GameLoader'
 import { GamePicker } from './GamePicker'
+import { Link } from './Link'
+import { OpeningList } from './OpeningList'
+import { OpeningPage } from './OpeningPage'
 import { Review } from './Review'
-import { pathOf, type Route } from './routes'
+import { pathOf, type GameRoute, type Route } from './routes'
 import { useRoute } from './useRoute'
 
 interface Props {
@@ -15,8 +19,8 @@ interface Props {
 }
 
 interface Opened {
-  /** The address the game belongs to. */
-  path: string
+  /** The page the game belongs to. */
+  route: GameRoute
   game: Game
   side: 'w' | 'b'
 }
@@ -29,28 +33,37 @@ export function App({ startEngine = startBrowserEngine }: Props) {
   const [visit, setVisit] = useState(0)
 
   const gameRoute = route.page === 'game' || route.page === 'pasted' ? route : null
-  const review = gameRoute && opened?.path === pathOf(gameRoute) ? opened : null
-  const title = pageTitle(route, review?.game)
+  const atOpenings = route.page === 'openings' || route.page === 'opening'
+  const opening =
+    route.page === 'opening' ? OPENINGS.find(({ slug }) => slug === route.slug) : undefined
+  // The review stays open behind the openings, so Back returns to the same place in it.
+  const isOpen = opened && (atOpenings || (gameRoute && pathOf(opened.route) === pathOf(gameRoute)))
+  const review = isOpen ? opened : null
+  const title = pageTitle(route, review?.game, opening)
+
+  useEffect(() => {
+    if (opening && !engine) setEngine(startEngine())
+  }, [opening, engine])
 
   useEffect(() => {
     document.title = title
   }, [title])
 
   /** Throws PgnError when the text isn't a usable game. */
-  function show(to: Route, pgn: string, side: 'w' | 'b') {
-    setOpened({ path: pathOf(to), game: loadGame(pgn), side })
+  function show(to: GameRoute, pgn: string, side: 'w' | 'b') {
+    setOpened({ route: to, game: loadGame(pgn), side })
     if (!engine) setEngine(startEngine())
   }
 
   function openPasted(pgn: string) {
-    const to: Route = { page: 'pasted' }
+    const to: GameRoute = { page: 'pasted' }
     show(to, pgn, 'w')
     keepPasted(pgn)
     navigate(to)
   }
 
   function openFound(username: string, { month, id, pgn, color }: GameSummary) {
-    const to: Route = { page: 'game', username, month, id }
+    const to: GameRoute = { page: 'game', username, month, id }
     show(to, pgn, color)
     navigate(to)
   }
@@ -71,30 +84,43 @@ export function App({ startEngine = startBrowserEngine }: Props) {
             <span aria-hidden="true">♞</span> Chess Explainer
           </a>
         </h1>
-        {gameRoute && (
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                gameRoute.page === 'game'
-                  ? { page: 'games', username: gameRoute.username }
-                  : { page: 'home' },
-              )
-            }
-          >
-            Pick a game
-          </button>
-        )}
+        <nav className="site-nav" aria-label="Site">
+          {!atOpenings && (
+            <Link to={{ page: 'openings' }} onNavigate={navigate}>
+              Openings
+            </Link>
+          )}
+          {atOpenings && !review && (
+            <Link to={{ page: 'home' }} onNavigate={navigate}>
+              Review a game
+            </Link>
+          )}
+          {gameRoute && (
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  gameRoute.page === 'game'
+                    ? { page: 'games', username: gameRoute.username }
+                    : { page: 'home' },
+                )
+              }
+            >
+              Pick a game
+            </button>
+          )}
+        </nav>
       </header>
       <main>
         {/* Kept mounted so the game list is still there when you come back. */}
-        <div hidden={gameRoute !== null}>
+        <div hidden={gameRoute !== null || atOpenings}>
           <GamePicker
             key={visit}
             username={route.page === 'games' ? route.username : null}
             onSearch={(username) => navigate({ page: 'games', username })}
             onOpen={openFound}
             onPaste={openPasted}
+            onNavigate={navigate}
           />
         </div>
         {gameRoute && !review && (
@@ -105,20 +131,41 @@ export function App({ startEngine = startBrowserEngine }: Props) {
           />
         )}
         {review && engine && (
-          <Review key={review.path} game={review.game} side={review.side} engine={engine} />
+          <Review
+            key={pathOf(review.route)}
+            game={review.game}
+            side={review.side}
+            engine={engine}
+            active={gameRoute !== null}
+            onNavigate={navigate}
+          />
+        )}
+        {atOpenings && !opening && <OpeningList onNavigate={navigate} />}
+        {opening && engine && (
+          <OpeningPage
+            key={opening.slug}
+            opening={opening}
+            engine={engine}
+            onNavigate={navigate}
+            game={review?.route ?? null}
+          />
         )}
       </main>
       <footer className="site-footer">
         Uses <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, licensed under{' '}
-        <a href={`${import.meta.env.BASE_URL}engine/STOCKFISH-LICENSE.txt`}>GPL-3.0</a>. Not
-        affiliated with chess.com.
+        <a href={`${import.meta.env.BASE_URL}engine/STOCKFISH-LICENSE.txt`}>GPL-3.0</a>. Opening
+        names and statistics come from the{' '}
+        <a href="https://database.lichess.org">Lichess open database</a>. Not affiliated with
+        chess.com or Lichess.
       </footer>
     </>
   )
 }
 
-function pageTitle(route: Route, game: Game | undefined): string {
+function pageTitle(route: Route, game: Game | undefined, opening: Opening | undefined): string {
   const name = 'Chess Explainer'
+  if (opening) return `${opening.name} - ${name}`
+  if (route.page === 'openings' || route.page === 'opening') return `Openings - ${name}`
   if (route.page === 'games') return `${route.username}'s games - ${name}`
   if (game) return `${playerName(game, 'w')} vs ${playerName(game, 'b')} - ${name}`
   return name
