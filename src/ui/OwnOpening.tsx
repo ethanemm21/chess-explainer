@@ -4,6 +4,7 @@ import { count, sideName } from '../chess/words'
 import type { GameSummary } from '../chesscom/games'
 import { byBranch, theirMove, type Branch, type Spot } from '../practice/ownGames'
 import { Link } from './Link'
+import { BoardIcon, MovePeek } from './MovePeek'
 import type { Findings } from './OwnGames'
 import { SearchStatus } from './OwnOpenings'
 import type { Route } from './routes'
@@ -51,6 +52,15 @@ export function OwnOpening(props: Props) {
           at more games.
         </p>
       )}
+      {family && (
+        <p className="status">
+          "The book" is the usual moves of an opening. Leaving it isn't always a mistake.{' '}
+          <span className="with-mouse">Point at a move to see it on a board.</span>
+          <span className="with-touch">
+            Tap <BoardIcon /> to see a move on a board.
+          </span>
+        </p>
+      )}
       {findings.some(({ spots }) => spots.length > 0) && (
         <p>
           <button type="button" className="show-better" onClick={onMix}>
@@ -78,23 +88,30 @@ function Side(props: Omit<Props, 'findings'> & { findings: Findings }) {
         const mine = spots.filter(({ finds }) => branch.games.includes(finds[0].own))
         return (
           <section key={branch.left?.after ?? branch.by} className="card idea">
-            <h4>
-              {titleOf(branch, side)} <small>{count(branch.games.length, 'game')}</small>
-            </h4>
+            <BranchTitle branch={branch} side={side} />
             {mine.length > 0 && (
               <ul>
                 {mine.map((spot) => (
                   <li key={spot.id}>
-                    <button
-                      type="button"
-                      className="what-if"
-                      aria-pressed={spot.id === current}
-                      onClick={() => onChoose(spot)}
+                    <MovePeek
+                      move={theirMove(spot)}
+                      previous={spot.finds[0].lead.at(-2)}
+                      side={side}
+                      note="Then it's your turn."
                     >
-                      Practice after {moveName(theirMove(spot))}{' '}
-                      <small>{describeGames(spot)}</small>{' '}
-                      {practiced.has(spot.id) && <small className="practiced">✓ Practiced</small>}
-                    </button>
+                      <button
+                        type="button"
+                        className="what-if"
+                        aria-pressed={spot.id === current}
+                        onClick={() => onChoose(spot)}
+                      >
+                        <span className="peek-label">
+                          Practice after {moveName(theirMove(spot))}
+                        </span>{' '}
+                        <small>{describeGames(spot)}</small>{' '}
+                        {practiced.has(spot.id) && <small className="practiced">✓ Practiced</small>}
+                      </button>
+                    </MovePeek>
                   </li>
                 ))}
               </ul>
@@ -147,9 +164,33 @@ function Side(props: Omit<Props, 'findings'> & { findings: Findings }) {
   )
 }
 
-function titleOf({ by, left }: Branch, side: 'w' | 'b'): string {
-  if (by === 'them') return `${sideName(opposite(side))} left the book with ${moveName(left!)}`
-  return by === 'you' ? 'You left the book first' : 'Nobody left the book before it ended'
+function BranchTitle({ branch, side }: { branch: Branch; side: 'w' | 'b' }) {
+  const { by, left, games } = branch
+  const them = sideName(opposite(side))
+  const title = (
+    <h4>
+      <span className="peek-label">
+        {left
+          ? `${them} left the book with ${moveName(left)}`
+          : by === 'you'
+            ? 'You left the book first'
+            : 'Nobody left the book before it ended'}{' '}
+        <small>{count(games.length, 'game')}</small>
+      </span>
+    </h4>
+  )
+  if (!left) return title
+  const { moves } = games[0]!.game
+  return (
+    <MovePeek
+      move={left}
+      previous={moves[moves.indexOf(left) - 1]}
+      side={side}
+      note={`${them}'s first move outside the book.`}
+    >
+      {title}
+    </MovePeek>
+  )
 }
 
 function describeGames({ finds }: Spot): string {

@@ -230,3 +230,26 @@ it('leads there from the openings, and from the page of one opening', async () =
   await user.click(await screen.findByRole('link', { name: 'Your games with it' }))
   at('/someone/openings/italian-game')
 })
+
+it('shows a move on a small board, by pointing at it or with its button', async () => {
+  mockGames([game(1, { pgn: '1. e4 c6 2. d4 Qb6 3. Nf3' })])
+  const user = openAt('/someone/openings')
+  await user.click(await screen.findByRole('link', { name: /1 game/ }))
+  const title = await screen.findByRole('heading', { name: /^Black left the book with/ })
+  const floating = () => document.querySelector('.peek-floating')
+
+  await user.hover(title)
+  await waitFor(() => expect(floating()).toHaveTextContent("Black's first move outside the book."))
+  expect(floating()).toHaveTextContent(/Black's queen moves to b6/)
+  await user.unhover(title)
+  expect(floating()).toBeNull()
+
+  const button = screen.getAllByRole('button', { name: /^Show .* on a board$/ })[0]!
+  await user.click(button)
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText("Black's first move outside the book.")).toBeVisible()
+  // Opened under the line, so not beside the pointer as well.
+  expect(floating()).toBeNull()
+  await user.click(button)
+  expect(screen.queryByText("Black's first move outside the book.")).toBeNull()
+})

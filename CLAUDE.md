@@ -159,6 +159,8 @@ exercise. The search pauses then, and turns first to the opening on screen.
 - The other side's move is shown first. Never say or hint before the answer that it was a mistake: the owner asked for that.
 - Any move as good as Stockfish's best is right, and Stockfish goes on from there. At most 3 moves are asked. Afterwards up to
   3 good moves are listed, each one judged the same way.
+- `MovePeek.tsx` shows the move of a line on a small board: beside the pointer with a mouse, under the line with its button on
+  touch screens. It has the same facts as the question, and never the answer.
 - Never say that a mistake lost the game, or how well someone scores in an opening. A few games don't show that.
 - Ticks are kept in localStorage by position only, without names or games.
 

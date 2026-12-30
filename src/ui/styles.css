@@ -925,6 +925,7 @@ h3 {
 }
 
 .own-opening h4 small {
+  white-space: nowrap;
   color: var(--muted);
   font-weight: 400;
 }
@@ -957,4 +958,73 @@ a.game {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+.peek-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.peek-line > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.peek-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--accent);
+}
+
+.peek-button[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.peek-picture {
+  display: grid;
+  gap: 0.35rem;
+  width: min(280px, 100%);
+}
+
+.peek-picture p {
+  margin: 0;
+}
+
+.peek .peek-line + div > .peek-picture {
+  margin: 0.5rem 0;
+}
+
+/* Never in the way of the pointer. */
+.peek-floating {
+  position: fixed;
+  z-index: 30;
+  width: 270px;
+  padding: 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.with-touch svg {
+  vertical-align: -0.2em;
+}
+
+@media (hover: hover) {
+  .with-touch {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .with-mouse {
+    display: none;
+  }
 }
