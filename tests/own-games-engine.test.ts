@@ -74,6 +74,8 @@ it('makes an exercise of 11. g3 in the example game', async () => {
   const better: BetterMove[] = []
   await betterMoves(round.played, context, (found) => better.push(found))
   expect(better.map(({ move }) => move.san)).toEqual(['dxc5', 'e4'])
+  // The same move never has two scores on one page.
+  expect(lookback.verdict).toContain(`dxc5 scores ${better[0]!.score},`)
   for (const { move, score, line } of better) {
     expect(line.steps[20]!.move.san).toBe(move.san)
     expect(score).toMatch(/^\+\d\.\d$/)

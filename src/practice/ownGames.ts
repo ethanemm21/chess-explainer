@@ -339,7 +339,8 @@ export async function betterMoves(
     if (judgement.verdict.kind !== 'best' && judgement.verdict.kind !== 'good') return
     const line = await goOn(tried, judgement, context)
     signal.throwIfAborted()
-    onFound({ move, score: describeEvaluation(judgement.after), line })
+    // The score from before the move, as in the text about the move played in the game.
+    onFound({ move, score: describeEvaluation({ over: null, line: choice }), line })
     left = left.filter((other) => other !== toUci(move))
   }
 }
