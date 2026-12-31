@@ -1,17 +1,21 @@
 import { useState, type ReactNode } from 'react'
+import { opposite } from '../chess/material'
 import { sideName } from '../chess/words'
 import type { Engine } from '../engine/engine'
 import type { Opening } from '../openings/catalog'
 import type { LineData } from '../openings/data'
 import { crossroadsAt, type Crossroads } from '../openings/deviation'
-import { following, type Drill } from '../openings/practice'
+import { chanceOf, type Replies } from '../openings/levels'
+import { firstQuestion, following, type Drill } from '../openings/practice'
 import type { describeLine } from './describeLine'
+import { LevelChoice } from './LevelChoice'
 import { Link } from './Link'
+import { byMainLine, OffGroups } from './OffGroups'
 import { PracticeBoard } from './PracticeBoard'
 import { PracticeStory } from './PracticeStory'
 import type { Route } from './routes'
 import { usePractice } from './usePractice'
-import { AskWhatIf, WhatIf } from './WhatIf'
+import { AskWhatIf, Opinion, WhatIf } from './WhatIf'
 
 interface Props {
   opening: Opening
@@ -23,6 +27,10 @@ interface Props {
   /** The line someone chose to begin with. */
   first: LineData | null
   practiced: ReadonlySet<string>
+  /** What people play in this opening, and whose moves to look at. */
+  replies: Replies
+  level: number
+  onLevel: (level: number) => void
   /** Why the lines can't be shown. */
   problem: ReactNode
   onPracticed: (id: string) => void
@@ -31,7 +39,9 @@ interface Props {
 
 /** Plays an opening from memory: the app plays the other side, and says when a move goes wrong. */
 export function PracticePage(props: Props) {
-  const { opening, engine, lines, texts, drills, practiced, problem, onNavigate } = props
+  const { opening, engine, lines, texts, drills, practiced, replies, level, problem } = props
+  const { onNavigate } = props
+  const them = sideName(opposite(opening.side))
   const isDone = ({ moves }: LineData) => practiced.has(moves)
   const first = props.first ?? following(lines, undefined, isDone)
   const practice = usePractice({
@@ -56,34 +66,42 @@ export function PracticePage(props: Props) {
   }
   const mix = {
     ready: lines.length > 0 && drills.size === lines.length,
-    start: () => practice.startMix([...drills.values()]),
+    start: () =>
+      practice.startMix({
+        drills: [...drills.values()],
+        chance: (played, san) => chanceOf(replies, played, san, level),
+      }),
   }
 
+  const buttons = (items: readonly LineData[]) => (
+    <ul>
+      {items.map((data) => (
+        <li key={data.moves}>
+          <button
+            type="button"
+            className="what-if"
+            aria-pressed={!round?.mix && data === current}
+            disabled={!drills.has(data)}
+            onClick={() => start(data)}
+          >
+            {texts.get(data)!.title}{' '}
+            {isDone(data) && <small className="practiced">✓ Practiced</small>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
   const list = (kind: LineData['kind'], title: string) => {
     const items = lines.filter((data) => data.kind === kind)
     if (items.length === 0) return null
     return (
       <>
         <h4>{title}</h4>
-        <ul>
-          {items.map((data) => (
-            <li key={data.moves}>
-              <button
-                type="button"
-                className="what-if"
-                aria-pressed={!round?.mix && data === current}
-                disabled={!drills.has(data)}
-                onClick={() => start(data)}
-              >
-                {texts.get(data)!.title}{' '}
-                {isDone(data) && <small className="practiced">✓ Practiced</small>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {buttons(items)}
       </>
     )
   }
+  const off = byMainLine(lines, level)
 
   return (
     <>
@@ -92,6 +110,8 @@ export function PracticePage(props: Props) {
           name={opening.name}
           side={opening.side}
           crossroads={asking}
+          replies={replies}
+          level={level}
           engine={engine}
           onLeave={() => setAsking(null)}
         />
@@ -115,6 +135,16 @@ export function PracticePage(props: Props) {
                 practice={practice}
                 title={round.mix || !current ? 'Mix' : texts.get(current)!.title}
                 ending={current ? texts.get(current)!.title : ''}
+                about={
+                  over &&
+                  round.drill.kind === 'what-if' && (
+                    <Opinion
+                      steps={round.played.slice(0, firstQuestion(round.drill))}
+                      practice={practice}
+                      engine={engine}
+                    />
+                  )
+                }
               >
                 {!round.mix && next && next !== current && (
                   <button type="button" disabled={!drills.has(next)} onClick={() => start(next)}>
@@ -143,10 +173,31 @@ export function PracticePage(props: Props) {
                   onClick={mix.start}
                 >
                   Mix
-                  <small>{sideName(opening.side === 'w' ? 'b' : 'w')} picks a line at random</small>
+                  <small>{them} plays what people often play</small>
                 </button>
+                <LevelChoice
+                  before={`In a mix, ${them} plays like someone rated`}
+                  after=""
+                  level={level}
+                  onChange={props.onLevel}
+                />
                 {list('main', 'Main lines')}
                 {list('trap', 'Traps you can set')}
+                {off.length > 0 && (
+                  <>
+                    <h4>When they go off script</h4>
+                    <OffGroups
+                      groups={off}
+                      texts={texts}
+                      note={(items) => {
+                        const done = items.filter(isDone).length
+                        return done > 0 && <small className="practiced">{done} practiced</small>
+                      }}
+                    >
+                      {buttons}
+                    </OffGroups>
+                  </>
+                )}
               </section>
             )}
           </div>

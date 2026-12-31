@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { replay } from '../src/openings/lines'
 import { loadOpening } from '../src/openings/load'
 import { App } from '../src/ui/App'
+import { describeLine } from '../src/ui/describeLine'
 import { startScriptedEngine } from './scriptedEngine'
 
 beforeEach(() => {
@@ -185,4 +186,48 @@ it('offers the same for a line on the opening page', async () => {
   await says('Make a move for White.')
   await user.click(screen.getByRole('button', { name: /← Back/ }))
   expect(screen.getByRole('region', { name: line.childNodes[0]!.textContent! })).toBeVisible()
+}, 20_000)
+
+it('practices a move that leaves the main lines, at the level someone chose', async () => {
+  const user = openAt('/openings/caro-kann-defence')
+  const level = await screen.findByRole('combobox')
+  expect(level).toHaveDisplayValue('1000 to 1400')
+  await user.selectOptions(level, 'under 1000')
+
+  const section = screen.getByRole('heading', { name: 'When they go off script' }).parentElement!
+  const group = section.querySelector('details')!
+  await user.click(group.querySelector('summary')!)
+  // jsdom opens it, but leaves telling the page about that to us.
+  await waitFor(() => expect(group.open).toBe(true))
+  const line = within(group).getAllByRole('button')[0]!
+  const title = line.childNodes[0]!.textContent!
+  await waitFor(() => expect(line).toBeEnabled(), { timeout: 8000 })
+  await user.click(line)
+  await user.keyboard('{End}')
+  await user.click(screen.getByRole('button', { name: 'Practice this line' }))
+  await says(/White played .* What do you play\?/)
+  expect(screen.getByRole('combobox')).toHaveDisplayValue('under 1000')
+
+  // The answers come with the app, so only the first ones are Stockfish's own here.
+  const { lines } = await loadOpening('caro-kann-defence')
+  const data = lines.find((data) => describeLine(data, 0).title === title)!
+  expect(data.kind).toBe('off')
+  await user.click(screen.getByRole('button', { name: 'Hint' }))
+  await user.click(screen.getByRole('button', { name: 'Show the move' }))
+  await says(/What do you play|How it ends/)
+}, 40_000)
+
+it('offers the moves that people often play instead', async () => {
+  const user = openAt('/openings/caro-kann-defence/practice')
+  await says(/first move/)
+  await move(user, 'c7', 'c6')
+  await says('What do you play?')
+  await user.click(screen.getByRole('button', { name: /^What if White plays something else/ }))
+  await says('Often played here')
+  const offered = within(card()).getAllByRole('button')
+  expect(offered.length).toBeGreaterThan(1)
+  expect(offered.map(({ textContent }) => textContent).join()).not.toContain('d4')
+  await user.click(offered[0]!)
+  await says(/White played 2\. .* What do you play\?/)
+  expect(card()).toHaveTextContent('Instead of 2. d4.')
 }, 20_000)

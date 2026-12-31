@@ -23,7 +23,13 @@ const TRAP_SHARE = 0.05
 /** The side that slipped must really be worse, not just less far ahead. */
 const TRAP_CEILING = 40
 const MOST_TRAPS = 4
-const MOST_LINES = 4
+const MOST_MAIN = 8
+const MOST_OTHER = 4
+/** Moves of the other side that leave the main lines, when this share of players at some level plays them. */
+const OFF_SHARE = 0.05
+const MOST_OFF = 24
+/** The levels someone can choose, as counted. */
+const LEVELS = ['under1000', 'to1400', 'to1800', 'from1800']
 const MAX_PLIES = 16
 /** So that one position doesn't fill the whole list. */
 const TRAPS_PER_POSITION = 2
@@ -104,8 +110,8 @@ async function searchesFor(opening, lines) {
   await score(play(opening.moves.split(' ')), QUICK_NODES, watched)
   for (const data of lines) {
     const line = await openLine(opening, data, { engine: watched, signal })
-    // The proof that it is a mistake, for the tests.
-    if (data.kind === 'trap') {
+    // The proof that it is a mistake, or that it isn't.
+    if (data.kind === 'trap' || data.kind === 'off') {
       await score(play(data.moves.split(' ').slice(0, -1)), LINE_NODES, watched)
     }
     // The evaluation bar scores every step while the line plays.
@@ -120,24 +126,25 @@ async function searchesFor(opening, lines) {
 const keyOf = (fen) => fen.split(' ').slice(0, 4).join(' ')
 const START = new Chess().fen()
 const positions = new Map()
+const counts = JSON.parse(readFileSync(countsFile, 'utf8'))
+const nobody = () => Object.fromEntries(counts.groups.map((group) => [group, 0]))
 function positionAt(fen) {
   const key = keyOf(fen)
-  if (!positions.has(key)) positions.set(key, { fen, beginners: 0, strong: 0, moves: new Map() })
+  if (!positions.has(key)) positions.set(key, { fen, ...nobody(), moves: new Map() })
   return positions.get(key)
 }
-const counts = JSON.parse(readFileSync(countsFile, 'utf8'))
 function walk(fen, moves) {
   const position = positionAt(fen)
-  for (const [san, [beginners, strong, next]] of Object.entries(moves)) {
+  for (const [san, found] of Object.entries(moves)) {
     const { after } = new Chess(fen).move(san)
-    const move = position.moves.get(san) ?? { san, beginners: 0, strong: 0, to: keyOf(after) }
-    move.beginners += beginners
-    move.strong += strong
-    position.beginners += beginners
-    position.strong += strong
+    const move = position.moves.get(san) ?? { san, ...nobody(), to: keyOf(after) }
+    counts.groups.forEach((group, index) => {
+      move[group] += found[index]
+      position[group] += found[index]
+    })
     position.moves.set(san, move)
     positionAt(after)
-    walk(after, next)
+    walk(after, found.at(-1))
   }
 }
 walk(START, counts.moves)
@@ -160,6 +167,12 @@ const play = (moves) => {
   const chess = new Chess()
   for (const san of moves) chess.move(san)
   return chess.fen()
+}
+/** How often each level plays the last move of a line, for the lines that end with a choice. */
+const sharesAtEnd = ({ kind, moves }) => {
+  if (kind === 'main') return undefined
+  const path = moves.split(' ')
+  return sharesOf(positions.get(keyOf(play(path.slice(0, -1)))), path.at(-1))
 }
 const share = (move, position, group) => (position[group] ? move[group] / position[group] : 0)
 
@@ -258,7 +271,7 @@ function mainLines(opening) {
   }
   options.sort((a, b) => b.reach - a.reach)
   for (const { path, reach } of options) {
-    if (lines.length === MOST_LINES || reach < 0.03) break
+    if (lines.length === MOST_MAIN || reach < 0.03) break
     const text = path.join(' ')
     const isKnown = ({ moves }) =>
       `${moves.join(' ')} `.startsWith(`${text} `) || text.startsWith(moves.join(' '))
@@ -281,13 +294,12 @@ function mainLines(opening) {
       kind: 'main',
       name: shortName(nameOf(moves, at, opening), used),
       moves: moves.join(' '),
-      share: null,
       at: index === 0 ? undefined : at,
     }
   })
 }
 
-// --- Less common lines: what else beginners play ----------------------------
+// --- Less common lines: what else you can play yourself ----------------------
 
 async function otherLines(opening, main) {
   const start = opening.moves.split(' ')
@@ -295,34 +307,126 @@ async function otherLines(opening, main) {
   for (const [key, { path, chance }] of reachable(opening, 'beginners', 40)) {
     if (path.length > start.length + 3) continue
     const position = positions.get(key)
-    if (position.beginners < ENOUGH_GAMES) continue
+    if (position.beginners < ENOUGH_GAMES || path.length % 2 !== turnOf(opening.side)) continue
     for (const move of position.moves.values()) {
       const part = share(move, position, 'beginners')
       if (part < 0.04) continue
       const text = [...path, move.san].join(' ')
       if (main.some(({ moves }) => `${moves} `.startsWith(`${text} `))) continue
-      options.push({ text, part, reach: chance * part, fen: position.fen, san: move.san })
+      options.push({ text, part, reach: chance * part, san: move.san })
     }
   }
   options.sort((a, b) => b.reach - a.reach)
   const lines = []
   const used = new Set()
-  for (const { text, part, fen, san } of options) {
-    if (lines.length === MOST_LINES) break
+  for (const { text, part, san } of options) {
+    if (lines.length === MOST_OTHER) break
     if (lines.some(({ moves }) => text.startsWith(`${moves} `))) continue
     const { drop } = await dropOf(play(text.split(' ').slice(0, -1)), san, LOOK_NODES)
-    const isOurs = fen.split(' ')[1] === opening.side
-    // Never suggest a poor move of your own, and leave real mistakes to the traps.
-    if (drop > (isOurs ? GOOD_TRY : BIG_DROP)) continue
+    // Never suggest a poor move of your own.
+    if (drop > GOOD_TRY) continue
     const moves = text.split(' ')
     lines.push({
       kind: 'other',
       name: shortName(nameOf(moves, moves.length, opening), used),
       moves: text,
-      share: round(part),
     })
   }
   return lines
+}
+
+// --- Off script: what else the other side plays along the main lines --------
+
+const turnOf = (side) => (side === 'w' ? 0 : 1)
+
+/** How often each level plays a move here. Null when too few games got here to say. */
+const sharesOf = (position, san) =>
+  LEVELS.map((level) =>
+    position && position[level] >= ENOUGH_GAMES
+      ? round((position.moves.get(san)?.[level] ?? 0) / position[level])
+      : null,
+  )
+
+function offScript(opening, main, found) {
+  const start = opening.moves.split(' ').length
+  const inLines = new Map()
+  for (const { moves } of main) {
+    const path = moves.split(' ')
+    path.forEach((_, index) => inLines.set(keyOf(play(path.slice(0, index + 1))), true))
+  }
+  // A mistake that is listed as a trap isn't listed twice.
+  for (const { kind, moves } of found)
+    if (kind === 'trap') inLines.set(keyOf(play(moves.split(' '))), true)
+  const options = []
+  const seen = new Set()
+  main.forEach(({ moves }, line) => {
+    const path = moves.split(' ')
+    const reach = LEVELS.map(() => 1)
+    path.forEach((san, index) => {
+      const before = path.slice(0, index)
+      const position = positions.get(keyOf(play(before)))
+      if (index < start || !position) return
+      if (index % 2 !== turnOf(opening.side) && !seen.has(keyOf(position.fen))) {
+        seen.add(keyOf(position.fen))
+        for (const move of position.moves.values()) {
+          const shares = sharesOf(position, move.san)
+          if (inLines.has(move.to) || !shares.some((part) => part >= OFF_SHARE)) continue
+          // How many of all games with this opening get to see it, at the level where that is most.
+          const seenBy = Math.max(...shares.map((part, level) => (part ?? 0) * reach[level]))
+          options.push({ text: [...before, move.san].join(' '), line, index, seenBy })
+        }
+      }
+      LEVELS.forEach((level, at) => {
+        if (index % 2 !== turnOf(opening.side))
+          reach[at] *= share(position.moves.get(san) ?? nobody(), position, level)
+      })
+    })
+  })
+  const used = new Set()
+  return options
+    .sort((a, b) => b.seenBy - a.seenBy)
+    .slice(0, MOST_OFF)
+    .sort((a, b) => a.line - b.line || a.index - b.index || b.seenBy - a.seenBy)
+    .map(({ text, line }) => {
+      const moves = text.split(' ')
+      return {
+        kind: 'off',
+        name: shortName(nameOf(moves, moves.length, opening), used),
+        moves: text,
+        from: main[line].moves,
+      }
+    })
+}
+
+/** What each level plays at every turn of the other side, along the lines someone can practice. */
+function repliesIn(opening, lines) {
+  const start = opening.moves.split(' ').length
+  const replies = {}
+  const known = new Map()
+  const turns = lines.flatMap(({ moves }) => {
+    const path = moves.split(' ')
+    return path.flatMap((san, index) =>
+      index >= start && index % 2 !== turnOf(opening.side) ? [[path.slice(0, index), san]] : [],
+    )
+  })
+  for (const [before, san] of turns) {
+    const key = before.join(' ')
+    known.set(key, (known.get(key) ?? new Set()).add(san))
+  }
+  for (const [key, sans] of known) {
+    const position = positions.get(keyOf(play(key.split(' '))))
+    if (!position || LEVELS.every((level) => position[level] < ENOUGH_GAMES)) continue
+    const often = [...position.moves.values()].filter(({ san }) =>
+      sharesOf(position, san).some((part) => part >= OFF_SHARE),
+    )
+    replies[key] = Object.fromEntries(
+      [...new Set([...sans, ...often.map(({ san }) => san)])].map((san) => [
+        san,
+        sharesOf(position, san),
+      ]),
+    )
+  }
+  return replies
 }
 
 // --- Traps: mistakes beginners really make, that lose something -------------
@@ -375,7 +479,7 @@ async function traps(opening) {
       kind: 'trap',
       name,
       moves: [...path, san].join(' '),
-      share: part && round(part),
+      known: part === null || undefined,
     }
     const isMistake = drop >= BIG_DROP && after <= TRAP_CEILING
     const line = isMistake && (await openLine(opening, data, { engine, signal }))
@@ -397,19 +501,32 @@ const round = (part) => Math.round(part * 1000) / 1000
 
 // --- All of it --------------------------------------------------------------
 
-mkdirSync(join(root, 'src/openings/data'), { recursive: true })
+mkdirSync(join(root, 'src/openings/data/off'), { recursive: true })
 async function pick(opening) {
   const main = mainLines(opening)
-  const lines = [...main, ...(await otherLines(opening, main)), ...(await traps(opening))]
+  const found = [...(await otherLines(opening, main)), ...(await traps(opening))]
+  const off = offScript(opening, main, found).map((data) => ({
+    ...data,
+    shares: sharesAtEnd(data),
+  }))
+  const lines = [...main, ...found].map((data) => ({ ...data, shares: sharesAtEnd(data) }))
+  const replies = repliesIn(opening, [...lines, ...off])
   const searches = await searchesFor(opening, lines)
-  writeFileSync(
-    join(root, `src/openings/data/${opening.slug}.json`),
-    `${JSON.stringify({ engine: ENGINE_VERSION, lines, searches }, null, 1)}\n`,
-  )
+  const later = await searchesFor(opening, off)
+  for (const key of Object.keys(searches)) delete later[key]
+  const write = (path, data) =>
+    writeFileSync(
+      join(root, `src/openings/data/${path}.json`),
+      `${JSON.stringify({ engine: ENGINE_VERSION, ...data }, null, 1)}\n`,
+    )
+  write(opening.slug, { lines: [...lines, ...off], replies, searches })
+  // Only loaded when someone practices, or opens one of these lines.
+  write(`off/${opening.slug}`, { searches: later })
   saveHeard()
   const { beginners, strong } = positions.get(keyOf(play(opening.moves.split(' '))))
   console.log(`${opening.name}: ${beginners} beginners, ${strong} strong`)
-  for (const { kind, name, moves, share } of lines) console.log('  ', kind, share, name, '|', moves)
+  for (const { kind, name, moves, shares } of [...lines, ...off])
+    console.log('  ', kind, shares?.join(' '), name, '|', moves)
 }
 // A few openings at a time, because one alone often leaves copies of Stockfish waiting.
 const queue = OPENINGS.filter(({ slug }) => only.length === 0 || only.includes(slug))

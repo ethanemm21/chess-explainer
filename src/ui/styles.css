@@ -1117,3 +1117,34 @@ a.game {
     clip-path: inset(50%);
   }
 }
+
+.level-choice select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.off-group summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.off-group small {
+  color: var(--muted);
+}
+
+.off-group small.practiced {
+  color: var(--win);
+}
+
+.off-group ul,
+.replies {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -6,8 +6,8 @@ import type { Opening } from './catalog'
 import type { LineData } from './data'
 import { replay } from './lines'
 
-/** After a trap, this many moves are asked. The rest of Stockfish's line plays by itself. */
-const TRAP_QUESTIONS = 3
+/** After a mistake or an unusual move, this many moves are asked. The rest of Stockfish's line plays by itself. */
+const QUESTIONS = 3
 
 /**
  * A line to play from memory: a main line, or the punishment of a mistake by the other side.
@@ -36,9 +36,16 @@ interface Place {
   at: number
 }
 
+/** Every line that can come up when the other side plays like people at some level. */
+export interface Mix {
+  drills: readonly Drill[]
+  /** How likely the other side is to play a move after these. */
+  chance: (played: readonly Step[], san: string) => number
+}
+
 export interface Round extends Place {
-  /** Every line that can come up, or null when one line is practiced by itself. */
-  mix: readonly Drill[] | null
+  /** Null when one line is practiced by itself. */
+  mix: Mix | null
   played: readonly Step[]
   /** Moves that went wrong or needed a hint, as places in `played`. */
   slips: ReadonlySet<number>
@@ -48,49 +55,84 @@ export type Turn =
   /** Any of these moves is right. The first one belongs to the line being played. */
   { by: 'you'; answers: readonly Place[] } | { by: 'app'; step: Step } | { by: 'nobody' }
 
-/** Main lines first, then the mistakes of the other side. */
+/** Main lines first, then the mistakes of the other side, then its other moves. */
 export function linesToPractice(opening: Opening, lines: readonly LineData[]): LineData[] {
   const theirMistake = ({ moves }: LineData) =>
     (moves.split(' ').length % 2 === 1 ? 'w' : 'b') !== opening.side
   return [
     ...lines.filter(({ kind }) => kind === 'main'),
     ...lines.filter((data) => data.kind === 'trap' && theirMistake(data)),
+    ...lines.filter(({ kind }) => kind === 'off'),
   ]
 }
 
 export function makeDrill({ side, moves }: Opening, data: LineData, line: Line): Drill {
   const known = replay(data.moves).length
-  const isTrap = data.kind === 'trap'
-  const start = isTrap ? known - 1 : 0
+  const isMain = data.kind === 'main'
+  const start = isMain ? 0 : known - 1
   const mine = line.steps.flatMap(({ move }, at) => (move.color === side && at >= start ? at : []))
   return {
     id: data.moves,
-    kind: isTrap ? 'trap' : 'main',
+    kind: isMain ? 'main' : data.kind === 'trap' ? 'trap' : 'what-if',
     line,
     side,
     start,
     opening: moves.split(' ').length,
-    asks: new Set(isTrap ? mine.slice(0, TRAP_QUESTIONS) : mine),
+    asks: new Set(isMain ? mine : mine.slice(0, QUESTIONS)),
   }
 }
 
-export function startRound(drill: Drill, mix: readonly Drill[] | null = null): Round {
+export function startRound(drill: Drill, mix: Mix | null = null): Round {
   const at = mix ? drill.opening : drill.start
   return { drill, mix, at, played: drill.line.steps.slice(0, at), slips: new Set() }
 }
 
-export function turnOf({ drill, mix, at }: Round): Turn {
+export function turnOf(round: Round): Turn {
+  const { drill, mix, at } = round
   const step = drill.line.steps[at]
   if (!step) return { by: 'nobody' }
   if (step.move.color !== drill.side) return { by: 'app', step }
-  const others = (mix ?? []).flatMap((other) => {
-    if (other.kind !== 'main' || other.id === drill.id) return []
-    const same = other.line.steps.findIndex(({ move }) => samePosition(move, step.move))
-    return same === -1 ? [] : { drill: other, at: same }
-  })
+  const others = hasLeft(round)
+    ? []
+    : placesLike(step, mix).filter(
+        (place) => place.drill.kind === 'main' && place.drill.id !== drill.id,
+      )
   // On the way to a trap, only ask for moves that a main line teaches.
   if (!drill.asks.has(at) && others.length === 0) return { by: 'app', step }
   return { by: 'you', answers: [{ drill, at }, ...others] }
+}
+
+/** The other side has just played, or already did, what this line is about. The main lines are behind it. */
+const hasLeft = ({ drill, at }: Round) => drill.kind !== 'main' && at > drill.start
+
+/** Where the lines of a mix have the same position, as long as they still follow the known moves. */
+const placesLike = (step: Step, mix: Mix | null): Place[] =>
+  (mix?.drills ?? []).flatMap((drill) => {
+    const at = drill.line.steps.findIndex(({ move }) => samePosition(move, step.move))
+    return at === -1 || (drill.kind !== 'main' && at > drill.start) ? [] : { drill, at }
+  })
+
+/**
+ * In a mix, picks what the other side plays now, as often as people do. That
+ * can lead to another line, because lines often share their first moves.
+ */
+export function steer(round: Round, random = Math.random): Round {
+  const { mix, drill, at, played } = round
+  const step = drill.line.steps[at]
+  if (!mix || !step || step.move.color === drill.side || hasLeft(round)) return round
+  const places = placesLike(step, mix)
+  const nextOf = ({ drill, at }: Place) => drill.line.steps[at]!.move.san
+  const options = [...new Set(places.map(nextOf))].map((san) => ({
+    san,
+    chance: mix.chance(played, san),
+  }))
+  let left = random() * options.reduce((sum, { chance }) => sum + chance, 0)
+  const chosen = options.find(({ chance }) => (left -= chance) < 0) ?? options[0]
+  const place = pick(
+    places.filter((place) => nextOf(place) === chosen?.san),
+    random,
+  )
+  return place ? { ...round, ...place } : round
 }
 
 /** Where the lines split on the visitor's own move, the round goes on in a line with that move. */

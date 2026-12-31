@@ -8,14 +8,17 @@ import {
   answer,
   draw,
   feedbackOn,
+  firstQuestion,
   goAlong,
   isSettled,
   slip,
   startRound,
+  steer,
   takesAnyGoodMove,
   turnOf,
   type Drill,
   type Feedback,
+  type Mix,
   type Round,
 } from '../openings/practice'
 import { evaluate } from '../review/analyze'
@@ -125,7 +128,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
       : beforeFirst
         ? FIRST_DELAY
         : REPLY_DELAY
-    const timer = setTimeout(() => goTo(advance(round)), delay)
+    const timer = setTimeout(() => goTo(advance(steer(round))), delay)
     return () => clearTimeout(timer)
   }, [waiting, round])
 
@@ -144,6 +147,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
 
   const attempted = tried?.attempt
   const drill = round?.drill
+  const isOpen = !!round && takesAnyGoodMove(round.drill) && round.at >= firstQuestion(round.drill)
   useEffect(() => {
     if (!attempted) return
     const controller = new AbortController()
@@ -156,10 +160,10 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     async function ask(attempted: Attempt) {
       const judgement = await judge(attempted, context)
       const feedback = feedbackOn(attempted.steps.at(-1)!.move, judgement)
-      const accepted = feedback.kind === 'good' && !!drill && takesAnyGoodMove(drill)
+      const accepted = feedback.kind === 'good' && isOpen
       show({ feedback, accepted })
       if (accepted) {
-        const next = await drillAfter(drill, attempted.steps, context)
+        const next = await drillAfter(drill!, attempted.steps, context)
         signal.throwIfAborted()
         return goTo(goAlong(round!, next))
       }
@@ -253,9 +257,9 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     looking,
     look: setLooking,
     start: (drill: Drill) => begin(startRound(drill)),
-    startMix(drills: readonly Drill[]) {
-      const drill = draw(drills, round?.drill.id ?? null)
-      if (drill) begin(startRound(drill, drills))
+    startMix(mix: Mix) {
+      const drill = draw(mix.drills, round?.drill.id ?? null)
+      if (drill) begin(startRound(drill, mix))
     },
     again: () => round && begin(startRound(round.drill, round.mix)),
     boardColumn,

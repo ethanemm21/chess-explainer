@@ -21,6 +21,8 @@ interface Props {
   note?: string
   /** Moves the visitor played here in their own games. */
   playedBefore?: readonly string[]
+  /** False when there is nothing to tick off. */
+  ticks?: boolean
   /** What else to say at the end. */
   about?: ReactNode
   /** Buttons for what to do next. */
@@ -29,13 +31,14 @@ interface Props {
 
 /** Tells what is going on in a practice round: the question, why a move is wrong, or how it ended. */
 export function PracticeStory(props: Props) {
-  const { practice, title, note, ending = title, playedBefore = [], about, children } = props
+  const { practice, title, note, ending = title, playedBefore = [], ticks = true } = props
+  const { about, children } = props
   return (
     <section className="card story" aria-label="Practice">
       {practice.why ? (
         <Why practice={practice} />
       ) : practice.over ? (
-        <Finished practice={practice} title={ending} note={note} about={about}>
+        <Finished practice={practice} title={ending} note={note} ticks={ticks} about={about}>
           {children}
         </Finished>
       ) : (
@@ -113,6 +116,8 @@ function prompt({ round, turn }: Practice): string {
     return `${takesAnyGoodMove(drill) ? 'Well done.' : 'That punishes it.'} Watch how it goes on.`
   }
   if (turn!.by === 'app') return `${them} to move...`
+  // A mix doesn't tell that the other side did something unusual.
+  if (round!.mix) return 'What do you play?'
   if (isPunishing(round!) && round!.at === drill.start + 1) {
     return `${them} just made a mistake. How do you punish it?`
   }
@@ -152,12 +157,13 @@ interface FinishedProps {
   practice: Practice
   title: string
   note?: string
+  ticks: boolean
   about: ReactNode
   /** What to do next. */
   children: ReactNode
 }
 
-function Finished({ practice, title, note, about, children }: FinishedProps) {
+function Finished({ practice, title, note, ticks, about, children }: FinishedProps) {
   const { round, looking } = practice
   const { drill, played, slips } = round!
   const { outcome } = drill.line
@@ -169,7 +175,7 @@ function Finished({ practice, title, note, about, children }: FinishedProps) {
       <div aria-live="polite">
         {again.length === 0 ? (
           <p className="verdict good">
-            ✓ {drill.kind === 'what-if' ? '' : 'Practiced. '}You found{' '}
+            ✓ {ticks && 'Practiced. '}You found{' '}
             {takesAnyGoodMove(drill) ? 'good moves' : 'every move'}.
           </p>
         ) : (

@@ -6,15 +6,18 @@ import type { Opening } from '../openings/catalog'
 import type { LineData } from '../openings/data'
 import type { Crossroads } from '../openings/deviation'
 import { openLine, replay } from '../openings/lines'
-import { loadOpening } from '../openings/load'
+import { rememberedLevel, rememberLevel, type Replies } from '../openings/levels'
+import { loadOffSearches, loadOpening } from '../openings/load'
 import { linesToPractice, makeDrill } from '../openings/practice'
 import { markPracticed, practicedAmong } from '../openings/progress'
 import type { Line } from '../review/line'
 import { opposite } from '../chess/material'
 import { BoardColumn } from './BoardColumn'
 import { describeLine, movesOf } from './describeLine'
+import { LevelChoice } from './LevelChoice'
 import { Link } from './Link'
 import type { OpenLine } from './MomentPanel'
+import { byMainLine, OffGroups } from './OffGroups'
 import { Risk } from './OpeningList'
 import { PracticePage } from './PracticePage'
 import type { Route } from './routes'
@@ -45,6 +48,10 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
     active: !practicing && !asking,
   })
   const [lines, setLines] = useState<LineData[] | null>(null)
+  const [replies, setReplies] = useState<Replies>({})
+  const [level, setLevel] = useState(rememberedLevel)
+  /** Someone looked at the moves that leave the main lines. */
+  const [offOpened, setOffOpened] = useState(false)
   const [ready, setReady] = useState<ReadonlyMap<LineData, Line>>(new Map())
   const [error, setError] = useState<string | null>(null)
   /** The line to practice first, when someone chose one here. */
@@ -52,22 +59,20 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
   const [practiced, setPracticed] = useState<ReadonlySet<string>>(new Set())
   const { view, watching } = explorer
 
-  useEffect(() => {
+  /** Gets lines ready one after another, until the page is left. */
+  function prepare(find: () => Promise<LineData[]>) {
     const controller = new AbortController()
     const { signal } = controller
-    async function prepare() {
-      const { lines, searches } = await loadOpening(opening.slug)
+    async function work() {
+      const found = await find()
       signal.throwIfAborted()
-      engine.learn(searches)
-      setLines(lines)
-      setPracticed(practicedAmong(opening.slug, idsOf(linesToPractice(opening, lines))))
-      for (const data of lines) {
+      for (const data of found) {
         const line = await openLine(opening, data, { engine, signal, priority: 'soon' })
         signal.throwIfAborted()
         setReady((now) => new Map(now).set(data, line))
       }
     }
-    prepare().catch((problem: unknown) => {
+    work().catch((problem: unknown) => {
       if (signal.aborted) return
       setError(
         problem instanceof EngineError
@@ -76,9 +81,35 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
       )
     })
     return () => controller.abort()
-  }, [opening, engine])
+  }
 
-  const texts = useMemo(() => new Map(lines?.map((line) => [line, describeLine(line)])), [lines])
+  useEffect(
+    () =>
+      prepare(async () => {
+        const { lines, replies, searches } = await loadOpening(opening.slug)
+        engine.learn(searches)
+        setLines(lines)
+        setReplies(replies)
+        setPracticed(practicedAmong(opening.slug, idsOf(linesToPractice(opening, lines))))
+        return lines.filter(({ kind }) => kind !== 'off')
+      }),
+    [opening, engine],
+  )
+
+  // There are many of these, so they wait until someone wants them.
+  const wantsOff = lines !== null && (practicing || offOpened)
+  useEffect(() => {
+    if (!wantsOff) return
+    return prepare(async () => {
+      engine.learn(await loadOffSearches(opening.slug))
+      return lines.filter(({ kind }) => kind === 'off')
+    })
+  }, [opening, engine, wantsOff])
+
+  const texts = useMemo(
+    () => new Map(lines?.map((line) => [line, describeLine(line, level)])),
+    [lines, level],
+  )
   const toPractice = useMemo(() => linesToPractice(opening, lines ?? []), [opening, lines])
   const drills = useMemo(
     () =>
@@ -90,7 +121,12 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
       ),
     [opening, toPractice, ready],
   )
-  const shown = toPractice.find((data) => texts.get(data)!.title === view?.question)
+  const shown = toPractice.find((data) => view && ready.get(data) === view.line)
+
+  function chooseLevel(level: number) {
+    setLevel(level)
+    rememberLevel(level)
+  }
 
   function practice(data: LineData | null) {
     setChosen(data)
@@ -111,12 +147,14 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
       texts={texts}
       items={items}
       ready={ready}
-      current={view?.question ?? null}
+      current={view?.line ?? null}
       onShow={explorer.showLine}
     />
   )
   const main = of('main')
   const other = of('other')
+  const off = of('off')
+  const them = sideName(opposite(opening.side))
   const theirs = of('trap').filter((data) => mover(data) !== opening.side)
   const ours = of('trap').filter((data) => mover(data) === opening.side)
 
@@ -139,6 +177,9 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
           first={chosen}
           practiced={practiced}
           problem={problem}
+          replies={replies}
+          level={level}
+          onLevel={chooseLevel}
           onPracticed={remember}
           onNavigate={onNavigate}
         />
@@ -148,6 +189,8 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
           name={opening.name}
           side={opening.side}
           crossroads={asking}
+          replies={replies}
+          level={level}
           engine={engine}
           onLeave={() => setAsking(null)}
         />
@@ -214,6 +257,14 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
             </section>
             {problem}
             {!lines && !error && <p className="status">Loading the lines...</p>}
+            {lines && (
+              <LevelChoice
+                before="Show what players rated"
+                after="play."
+                level={level}
+                onChange={chooseLevel}
+              />
+            )}
             {main.length > 0 && (
               <section className="card idea">
                 <h3>Main lines</h3>
@@ -224,16 +275,30 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
             {other.length > 0 && (
               <section className="card idea">
                 <h3>Less common lines</h3>
-                <p className="status">Other moves you will meet in beginner games.</p>
+                <p className="status">Other good moves you can play yourself.</p>
                 {list(other)}
+              </section>
+            )}
+            {off.length > 0 && (
+              <section className="card idea">
+                <h3>When they go off script</h3>
+                <p className="status">
+                  Other moves {them} often plays. Many are just as good, so what counts is a good
+                  answer.
+                </p>
+                <OffGroups
+                  groups={byMainLine(lines!, level)}
+                  texts={texts}
+                  onOpen={() => setOffOpened(true)}
+                >
+                  {list}
+                </OffGroups>
               </section>
             )}
             {theirs.length > 0 && (
               <section className="card idea">
                 <h3>Traps you can set</h3>
-                <p className="status">
-                  Mistakes {sideName(opposite(opening.side))} often makes, and how to use them.
-                </p>
+                <p className="status">Mistakes {them} often makes, and how to use them.</p>
                 {list(theirs)}
               </section>
             )}
@@ -253,8 +318,8 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
               </p>
             )}
             <p className="status source">
-              How often moves are played comes from Lichess games of November 2026. "Beginners" are
-              players rated under 1400 there. Stockfish checked every trap.
+              How often moves are played comes from Lichess games of November 2026, by the average
+              rating of both players. Stockfish checked every trap.
             </p>
           </div>
         </div>
@@ -268,7 +333,7 @@ interface LineListProps {
   texts: ReadonlyMap<LineData, ReturnType<typeof describeLine>>
   items: LineData[]
   ready: ReadonlyMap<LineData, Line>
-  current: string | null
+  current: Line | null
   onShow: (open: OpenLine) => void
 }
 
@@ -284,7 +349,7 @@ function LineList({ opening, texts, items, ready, current, onShow }: LineListPro
             <button
               type="button"
               className="what-if"
-              aria-pressed={current === title}
+              aria-pressed={line !== undefined && current === line}
               disabled={!line}
               onClick={() => line && onShow({ idea: ideaOf(opening, data), question: title, line })}
             >

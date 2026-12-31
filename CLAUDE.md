@@ -115,13 +115,20 @@ node scripts/count-openings.mjs 2026-11 2000 counts.json
 node scripts/pick-openings.mjs counts.json chess-openings
 ```
 
-- Main lines: what players rated 2000+ on Lichess play most.
-- Less common lines: what players under 1400 also play. Stockfish must not call them a mistake.
+- Main lines: what players rated 2000+ on Lichess play most, at most 8, each in at least 3% of games.
+- Less common lines: other moves for the side that plays the opening, from players under 1400. Stockfish must agree with them.
+- Off script (`off`): moves of the other side that leave a main line, played by at least 5% at some level. At most 24, folded
+  under the line they leave. Most are fine, so never call one a mistake unless Stockfish does. Their searches are in
+  `data/off/`, loaded only when someone opens or practices them.
 - Traps: moves that at least 5% of players under 1400 play in that position, that lose 15+ chances, and where Stockfish then
   wins material or gives checkmate. A few well-known traps are listed in the script, and must pass the same Stockfish check.
   "Traps you can set" are the other side's mistakes, "Watch out" your own.
 
-Percentages count only games that reached that position. The files also hold Stockfish's own text for every search a page
+**Levels** (`levels.ts`): moves are counted for four levels, by the average Lichess rating of both players. The visitor chooses
+one, and it is kept in localStorage. It decides the percentages, their order, and what the other side plays in a mix. It never
+changes an answer, because that comes from Stockfish. Always say these are Lichess ratings. Never convert a chess.com rating.
+
+Percentages count only games that reached that position, and are left out below 150 games. The files also hold Stockfish's own text for every search a page
 needs, so pages open at once. It goes through the UCI parser, and is ignored if `ENGINE_VERSION` differs. **After changing
 Stockfish, a node count or how lines are followed, run the second script again.**
 
@@ -135,14 +142,22 @@ The review stays open, hidden, behind the opening pages so that Back returns to 
 You play an opening from memory and the app plays the other side. `practice.ts` holds the rules of a round, without React.
 `usePractice.ts` runs it, and `PracticePage.tsx` shows it in place of the opening page, which stays open but hidden.
 
-- Practiced are the main lines, and traps where the *other* side makes the mistake (at most 3 moves are asked). Less common
-  lines are left out, because after the first move they are Stockfish's choice and not known opening moves.
-- A mix starts after the opening's own moves, with a random line. Where main lines split on your move, each of them is right.
-  On the way to a trap, moves that no main line teaches are played for you.
+- Practiced are the main lines, traps where the *other* side makes the mistake, and off-script moves (at most 3 moves are
+  asked in the last two). Less common lines are left out, because after the first move they are Stockfish's choice and not
+  known opening moves.
+- A mix starts after the opening's own moves. `steer` then picks every move of the other side as often as the chosen level
+  plays it. It never tells beforehand that something unusual came. Where main lines split on your move, each of them is
+  right. On the way to a trap, moves that no main line teaches are played for you.
+- After an off-script move, any move as good as Stockfish's best is right, and Stockfish goes on from there.
 - Any other move goes to Stockfish. As good as its best (`GOOD_TRY`) is not a mistake. Never show or name the right move,
   an evaluation or "Best move" during a round, except when a hint is asked for.
 - A round without a mistake or a hint earns a tick. `progress.ts` keeps ticks in localStorage by the line's exact moves, so a
   line that changes loses its tick.
+
+**"What if they play something else?"** (`WhatIf.tsx`, `deviation.ts`, `exercise.ts`) goes back one move of the other side, in
+practice or in a line on an opening page. The visitor makes that move, any legal one, and then has to answer it. The question
+comes after one search, and the rest is worked out while they think. Afterwards Stockfish's opinion of the move and up to 3
+good answers are shown. It never costs or earns a tick, and always returns to the same place.
 
 Spell it "practice" everywhere, also as a verb.
 
@@ -223,5 +238,5 @@ Publishing removes the old files, so a page that was already open can ask for on
 
 ## Later versions
 
-What beginners really play when they leave the main lines (from Lichess's public games) as practice in every opening, AI
-wording, screenshots, Lichess lookup, practicing how to avoid your own common mistakes in an opening.
+The levels in the openings of someone's own games, AI wording, screenshots, Lichess lookup, practicing how to avoid your own
+common mistakes in an opening.

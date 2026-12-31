@@ -1,4 +1,4 @@
-import type { Color, Move } from 'chess.js'
+import { Chess, type Color, type Move } from 'chess.js'
 import { useEffect, useState } from 'react'
 import { moveName } from '../chess/game'
 import { opposite } from '../chess/material'
@@ -6,6 +6,7 @@ import { sideName } from '../chess/words'
 import type { Engine } from '../engine/engine'
 import { drillAgainst, judgeTheirs, thinkAhead, type Crossroads } from '../openings/deviation'
 import { betterMoves, type BetterMove } from '../openings/exercise'
+import { commonReplies, LEVELS, type Replies } from '../openings/levels'
 import type { Drill } from '../openings/practice'
 import type { Step } from '../review/line'
 import { attempt } from '../review/tryMove'
@@ -15,7 +16,7 @@ import { ARROWS } from './BoardColumn'
 import { GoodMoves } from './GoodMoves'
 import { PracticeBoard } from './PracticeBoard'
 import { PracticeStory } from './PracticeStory'
-import { usePractice } from './usePractice'
+import { usePractice, type Practice } from './usePractice'
 
 interface Props {
   /** The name of the opening. */
@@ -23,12 +24,16 @@ interface Props {
   /** The side the visitor plays in this opening. */
   side: Color
   crossroads: Crossroads
+  /** What people play in this opening, and the level to look at. */
+  replies: Replies
+  level: number
   engine: Engine
   onLeave: () => void
 }
 
 /** Goes back one move of the other side, lets the visitor make another one, and asks for the answer. */
-export function WhatIf({ name, side, crossroads, engine, onLeave }: Props) {
+export function WhatIf(props: Props) {
+  const { name, side, crossroads, replies, level, engine, onLeave } = props
   const [steps, setSteps] = useState<readonly Step[] | null>(null)
 
   // This takes the place of the line, so come back to where that was.
@@ -58,7 +63,13 @@ export function WhatIf({ name, side, crossroads, engine, onLeave }: Props) {
             onLeave={onLeave}
           />
         ) : (
-          <Choice side={side} crossroads={crossroads} onChoose={setSteps} />
+          <Choice
+            side={side}
+            crossroads={crossroads}
+            common={commonReplies(replies, crossroads.before, level)}
+            level={level}
+            onChoose={setSteps}
+          />
         )}
       </div>
     </article>
@@ -68,13 +79,21 @@ export function WhatIf({ name, side, crossroads, engine, onLeave }: Props) {
 interface ChoiceProps {
   side: Color
   crossroads: Crossroads
+  common: readonly { san: string; share: number }[]
+  level: number
   onChoose: (steps: readonly Step[]) => void
 }
 
 /** The visitor makes the other side's move. */
-function Choice({ side, crossroads: { before, usual }, onChoose }: ChoiceProps) {
+function Choice({ side, crossroads, common, level, onChoose }: ChoiceProps) {
+  const { before, usual } = crossroads
   const [same, setSame] = useState(false)
   const them = sideName(opposite(side))
+
+  const others = common.flatMap(({ san, share }) => {
+    const move = new Chess(usual.before).move(san)
+    return move.after === usual.after ? [] : { move, share }
+  })
 
   function choose(move: Move) {
     if (move.after === usual.after) return setSame(true)
@@ -110,6 +129,21 @@ function Choice({ side, crossroads: { before, usual }, onChoose }: ChoiceProps) 
               </p>
             )}
           </div>
+          {others.length > 0 && (
+            <>
+              <h3>Often played here</h3>
+              <ul className="replies">
+                {others.map(({ move, share }) => (
+                  <li key={move.san}>
+                    <button type="button" className="what-if" onClick={() => choose(move)}>
+                      {moveName(move)} <small>{Math.round(share * 100)}%</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="status">By players rated {LEVELS[level]} on Lichess.</p>
+            </>
+          )}
         </section>
       </div>
     </>
@@ -131,8 +165,6 @@ interface AnswerProps {
 function Answer({ steps, usual, side, engine, onAnother, onLeave }: AnswerProps) {
   const [drill, setDrill] = useState<Drill>()
   const [ended, setEnded] = useState(false)
-  const [opinion, setOpinion] = useState<string | null>(null)
-  const [better, setBetter] = useState<readonly BetterMove[]>([])
   const [error, setError] = useState<string | null>(null)
   const practice = usePractice({ engine, first: drill, onPracticed: () => {} })
   const { round, over } = practice
@@ -151,18 +183,6 @@ function Answer({ steps, usual, side, engine, onAnother, onLeave }: AnswerProps)
       }, setError),
     [engine, steps],
   )
-
-  useEffect(() => {
-    if (!over) return
-    return askEngine(async (signal) => {
-      const context = { engine, signal, priority: 'now' as const }
-      setBetter([])
-      const found = await judgeTheirs(steps, context)
-      signal.throwIfAborted()
-      setOpinion(found)
-      await betterMoves(steps, context, (move) => setBetter((now) => [...now, move]))
-    }, setError)
-  }, [engine, steps, over])
 
   const another = (
     <button type="button" onClick={onAnother}>
@@ -201,19 +221,8 @@ function Answer({ steps, usual, side, engine, onAnother, onLeave }: AnswerProps)
             practice={practice}
             title={title}
             note={`Instead of ${moveName(usual)}.`}
-            about={
-              <>
-                <div className="own-game">
-                  <h3>Was {moveName(move)} a good move?</h3>
-                  {opinion ? (
-                    <p>{opinion}</p>
-                  ) : (
-                    !error && <p className="status">Asking Stockfish...</p>
-                  )}
-                </div>
-                <GoodMoves practice={practice} moves={better} />
-              </>
-            }
+            ticks={false}
+            about={over && <Opinion steps={steps} practice={practice} engine={engine} />}
           >
             {another}
             <button type="button" onClick={onLeave}>
@@ -234,5 +243,50 @@ export function AskWhatIf({ usual, onAsk }: { usual: Move; onAsk: () => void }) 
       What if {sideName(usual.color)} plays something else?
       <small>instead of {moveName(usual)}</small>
     </button>
+  )
+}
+
+interface OpinionProps {
+  /** Up to and including the move of the other side that this is about. */
+  steps: readonly Step[]
+  practice: Practice
+  engine: Engine
+}
+
+/** Afterwards: whether the other side's move was any good, and the good answers to it. */
+export function Opinion({ steps, practice, engine }: OpinionProps) {
+  const [opinion, setOpinion] = useState<string | null>(null)
+  const [better, setBetter] = useState<readonly BetterMove[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const { move } = steps.at(-1)!
+
+  useEffect(
+    () =>
+      askEngine(async (signal) => {
+        const context = { engine, signal, priority: 'now' as const }
+        setBetter([])
+        const found = await judgeTheirs(steps, context)
+        signal.throwIfAborted()
+        setOpinion(found)
+        await betterMoves(steps, context, (move) => setBetter((now) => [...now, move]))
+      }, setError),
+    // The same moves mean the same questions, even when the steps were made again.
+    [engine, steps.map(({ move }) => move.san).join(' ')],
+  )
+
+  return (
+    <>
+      <div className="own-game">
+        <h3>Was {moveName(move)} a good move?</h3>
+        {opinion && <p>{opinion}</p>}
+        {!opinion && !error && <p className="status">Asking Stockfish...</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      <GoodMoves practice={practice} moves={better} />
+    </>
   )
 }
