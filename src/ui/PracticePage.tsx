@@ -7,7 +7,7 @@ import type { LineData } from '../openings/data'
 import { crossroadsAt, type Crossroads } from '../openings/deviation'
 import { chanceOf, type Replies } from '../openings/levels'
 import { firstQuestion, following, type Drill } from '../openings/practice'
-import type { describeLine } from './describeLine'
+import type { LineText } from './describeLine'
 import { LevelChoice } from './LevelChoice'
 import { Link } from './Link'
 import { byMainLine, OffGroups } from './OffGroups'
@@ -22,7 +22,7 @@ interface Props {
   engine: Engine
   /** Every line that can be practiced. They get ready one after another. */
   lines: readonly LineData[]
-  texts: ReadonlyMap<LineData, ReturnType<typeof describeLine>>
+  texts: ReadonlyMap<LineData, LineText>
   drills: ReadonlyMap<LineData, Drill>
   /** The line someone chose to begin with. */
   first: LineData | null

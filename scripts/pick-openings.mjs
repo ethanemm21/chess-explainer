@@ -27,7 +27,7 @@ const MOST_MAIN = 8
 const MOST_OTHER = 4
 /** Moves of the other side that leave the main lines, when this share of players at some level plays them. */
 const OFF_SHARE = 0.05
-const MOST_OFF = 24
+const MOST_OFF = 18
 /** The levels someone can choose, as counted. */
 const LEVELS = ['under1000', 'to1400', 'to1800', 'from1800']
 const MAX_PLIES = 16
@@ -279,7 +279,9 @@ function mainLines(opening) {
     const moves = extend(path)
     // Another move order that soon arrives in the same place isn't another line.
     const passed = passes(moves)
-    if (passed.slice(path.length).some((key) => shown.has(key))) continue
+    if (passed.slice(path.length - 1).some((key) => shown.has(key))) continue
+    // Too few strong players go on from here to show how.
+    if (moves.length < path.length + 2) continue
     for (const key of passed) shown.add(key)
     lines.push({ moves })
   }

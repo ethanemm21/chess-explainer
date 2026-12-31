@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { count } from '../chess/words'
 import type { LineData } from '../openings/data'
-import type { describeLine } from './describeLine'
+import type { LineText } from './describeLine'
 
 /** The moves that leave one main line, and that line. */
 export type OffGroup = readonly [main: LineData, off: LineData[]]
@@ -21,7 +21,7 @@ export function byMainLine(lines: readonly LineData[], level: number): OffGroup[
 
 interface Props {
   groups: readonly OffGroup[]
-  texts: ReadonlyMap<LineData, ReturnType<typeof describeLine>>
+  texts: ReadonlyMap<LineData, LineText>
   /** A note beside the number of moves. */
   note?: (off: readonly LineData[]) => ReactNode
   onOpen?: () => void

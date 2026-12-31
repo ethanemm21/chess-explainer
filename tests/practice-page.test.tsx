@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { replay } from '../src/openings/lines'
 import { loadOpening } from '../src/openings/load'
 import { App } from '../src/ui/App'
-import { describeLine } from '../src/ui/describeLine'
+import { describeLines } from '../src/ui/describeLine'
 import { startScriptedEngine } from './scriptedEngine'
 
 beforeEach(() => {
@@ -210,7 +210,7 @@ it('practices a move that leaves the main lines, at the level someone chose', as
 
   // The answers come with the app, so only the first ones are Stockfish's own here.
   const { lines } = await loadOpening('caro-kann-defence')
-  const data = lines.find((data) => describeLine(data, 0).title === title)!
+  const data = [...describeLines(lines, 0)].find(([, text]) => text.title === title)![0]
   expect(data.kind).toBe('off')
   await user.click(screen.getByRole('button', { name: 'Hint' }))
   await user.click(screen.getByRole('button', { name: 'Show the move' }))

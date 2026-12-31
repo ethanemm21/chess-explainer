@@ -10,7 +10,7 @@ import { openLine, replay } from '../src/openings/lines'
 import { evaluate, chanceFor } from '../src/review/analyze'
 import { BIG_DROP, LINE_NODES } from '../src/review/thresholds'
 import { LEVELS } from '../src/openings/levels'
-import { describeLine, howOften } from '../src/ui/describeLine'
+import { describeLine, describeLines, howOften } from '../src/ui/describeLine'
 import { berlinDraw, operaGame } from './fixtures'
 import { startScriptedEngine } from './scriptedEngine'
 
@@ -43,7 +43,7 @@ it.each(OPENINGS)(
     expect(version).toBe(ENGINE_VERSION)
     expect(lines.filter(({ kind }) => kind === 'main').length).toBeGreaterThanOrEqual(2)
     expect(read(opening.slug) + read(`off/${opening.slug}`)).not.toMatch(/https?:|@|Elo|Site/)
-    const titles = lines.map((line) => describeLine(line, 1).title)
+    const titles = [...describeLines(lines, 1).values()].map(({ title }) => title)
     expect(new Set(titles).size).toBe(titles.length)
     for (const [before, moves] of Object.entries(replies)) {
       for (const [san, shares] of Object.entries(moves)) {

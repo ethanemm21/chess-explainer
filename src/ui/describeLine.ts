@@ -4,6 +4,27 @@ import type { LineData } from '../openings/data'
 import type { Shares } from '../openings/levels'
 import { replay } from '../openings/lines'
 
+export type LineText = { title: string; detail: string }
+
+/** What the buttons of an opening's lines say. No two are the same. */
+export function describeLines(lines: readonly LineData[], level: number): Map<LineData, LineText> {
+  const texts = new Map(lines.map((line) => [line, describeLine(line, level)]))
+  const titles = [...texts.values()].map(({ title }) => title)
+  for (const [line, text] of texts) {
+    if (titles.indexOf(text.title) === titles.lastIndexOf(text.title)) continue
+    texts.set(line, { ...text, title: longTitle(line) })
+  }
+  return texts
+}
+
+/** Tells more of the moves, for lines that would have the same title. */
+function longTitle({ kind, moves, at }: LineData): string {
+  const played = replay(moves)
+  if (kind === 'main' && at)
+    return `With ${moveName(played[at - 1]!)} after ${moveName(played[at - 2]!)}`
+  return `After ${movesOf(played.slice(0, -1))}: ${moveName(played.at(-1)!)}`
+}
+
 /** What a line's button says, with numbers for one of the levels. */
 export function describeLine(
   { kind, name, moves, shares, known, at }: LineData,

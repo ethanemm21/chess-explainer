@@ -13,7 +13,7 @@ import { markPracticed, practicedAmong } from '../openings/progress'
 import type { Line } from '../review/line'
 import { opposite } from '../chess/material'
 import { BoardColumn } from './BoardColumn'
-import { describeLine, movesOf } from './describeLine'
+import { describeLines, movesOf, type LineText } from './describeLine'
 import { LevelChoice } from './LevelChoice'
 import { Link } from './Link'
 import type { OpenLine } from './MomentPanel'
@@ -106,10 +106,7 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
     })
   }, [opening, engine, wantsOff])
 
-  const texts = useMemo(
-    () => new Map(lines?.map((line) => [line, describeLine(line, level)])),
-    [lines, level],
-  )
+  const texts = useMemo(() => describeLines(lines ?? [], level), [lines, level])
   const toPractice = useMemo(() => linesToPractice(opening, lines ?? []), [opening, lines])
   const drills = useMemo(
     () =>
@@ -330,7 +327,7 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
 
 interface LineListProps {
   opening: Opening
-  texts: ReadonlyMap<LineData, ReturnType<typeof describeLine>>
+  texts: ReadonlyMap<LineData, LineText>
   items: LineData[]
   ready: ReadonlyMap<LineData, Line>
   current: Line | null

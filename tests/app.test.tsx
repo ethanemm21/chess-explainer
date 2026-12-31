@@ -295,7 +295,7 @@ it('explains an opening, plays a trap, and lets you try your own move', async ()
   const trap = within(traps).getAllByRole('button')[0]!
   // The lines get ready one after another.
   await waitFor(() => expect(trap).toBeEnabled(), { timeout: 8000 })
-  expect(trap).toHaveTextContent(/^After .*beginners.*White (wins|can force)/)
+  expect(trap).toHaveTextContent(/^After .*play this here.*White (wins|can force)/)
   await user.click(trap)
   await user.keyboard('{End}')
   expect(screen.getByRole('heading', { name: "Why this doesn't work for Black" })).toBeVisible()
