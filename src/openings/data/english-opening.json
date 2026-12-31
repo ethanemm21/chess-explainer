@@ -9,43 +9,43 @@
   {
    "kind": "main",
    "name": "King's English Variation",
-   "moves": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "moves": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "at": 2
   },
   {
    "kind": "main",
    "name": "Queen's Gambit Declined, Exchange Variation",
-   "moves": "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5 Be7 e3 O-O Bd3",
+   "moves": "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5 Be7 e3 O-O Bd3 h6 Bh4",
    "at": 2
   },
   {
    "kind": "main",
    "name": "Symmetrical Variation",
-   "moves": "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7",
+   "moves": "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 Nf3 Nf6 O-O O-O",
    "at": 2
   },
   {
    "kind": "main",
    "name": "Caro-Kann Defensive System",
-   "moves": "c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Nf3 Nc6",
+   "moves": "c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Bf4 Nc6 e3 a6",
    "at": 2
   },
   {
    "kind": "main",
    "name": "Great Snake Variation",
-   "moves": "c4 g6 Nc3 Bg7 g3",
+   "moves": "c4 g6 Nc3 Bg7 g3 d6 Bg2 Nf6 e3 O-O Nge2",
    "at": 2
   },
   {
    "kind": "main",
-   "name": null,
-   "moves": "c4 Nf6 g3 g6 Bg2 Bg7 Nc3 O-O e4",
+   "name": "King's English Variation, Four Knights Variation",
+   "moves": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "at": 3
   },
   {
    "kind": "main",
    "name": null,
-   "moves": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "moves": "c4 Nf6 g3 g6 Bg2 Bg7 Nc3 O-O e4 d6 Nge2 c5",
    "at": 3
   },
   {
@@ -53,10 +53,10 @@
    "name": null,
    "moves": "c4 d5 cxd5",
    "shares": [
-    null,
-    0.656,
-    0.754,
-    0.75
+    0.485,
+    0.611,
+    0.732,
+    0.756
    ]
   },
   {
@@ -64,10 +64,10 @@
    "name": "The Whale",
    "moves": "c4 e5 e4",
    "shares": [
-    0.135,
-    0.083,
-    0.044,
-    0.013
+    0.121,
+    0.082,
+    0.042,
+    0.014
    ]
   },
   {
@@ -75,10 +75,10 @@
    "name": null,
    "moves": "c4 e5 e3",
    "shares": [
-    0.082,
-    0.08,
-    0.087,
-    0.058
+    0.069,
+    0.084,
+    0.091,
+    0.05
    ]
   },
   {
@@ -86,10 +86,54 @@
    "name": "Carls-Bremen System",
    "moves": "c4 e5 Nc3 Nf6 g3",
    "shares": [
+    0.32,
+    0.373,
+    0.385,
+    0.381
+   ]
+  },
+  {
+   "kind": "trap",
+   "name": null,
+   "moves": "c4 e5 g3 Bc5 Bg2 Bxf2",
+   "shares": [
     null,
-    0.402,
-    0.381,
-    0.362
+    0.056,
+    0.041,
+    0
+   ]
+  },
+  {
+   "kind": "trap",
+   "name": null,
+   "moves": "c4 Nf6 d4 d5 cxd5 Nxd5 e4 Nb4",
+   "shares": [
+    null,
+    0.108,
+    0.037,
+    0.007
+   ]
+  },
+  {
+   "kind": "trap",
+   "name": null,
+   "moves": "c4 Nc6 d4 d5 cxd5 Nxd4",
+   "shares": [
+    null,
+    0.051,
+    0.011,
+    0.003
+   ]
+  },
+  {
+   "kind": "trap",
+   "name": null,
+   "moves": "c4 d5 d4 dxc4 e4 Nf6 e5 Ne4",
+   "shares": [
+    null,
+    0.288,
+    0.115,
+    null
    ]
   },
   {
@@ -98,10 +142,10 @@
    "moves": "c4 d5",
    "from": "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
    "shares": [
-    0.125,
-    0.124,
-    0.092,
-    0.05
+    0.123,
+    0.122,
+    0.095,
+    0.049
    ]
   },
   {
@@ -111,300 +155,688 @@
    "from": "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
    "shares": [
     null,
-    0.162,
+    0.163,
     0.245,
-    0.269
+    0.274
+   ]
+  },
+  {
+   "kind": "off",
+   "name": null,
+   "moves": "c4 Nf6 Nc3 g6 e4 Bg7",
+   "from": "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
+   "shares": [
+    null,
+    null,
+    0.438,
+    0.307
    ]
   },
   {
    "kind": "off",
    "name": "King's English Variation",
    "moves": "c4 e5 Nc3 Nc6",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
-    0.227,
-    0.199,
-    0.16,
-    0.194
+    0.219,
+    0.198,
+    0.156,
+    0.21
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 Nc3 Bc5",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
-    0.177,
-    0.145,
-    0.135,
-    0.087
+    0.155,
+    0.14,
+    0.136,
+    0.085
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 Nc3 d6",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
-    0.081,
-    0.089,
-    0.088,
-    0.094
+    0.079,
+    0.08,
+    0.09,
+    0.097
    ]
   },
   {
    "kind": "off",
    "name": "King's English Variation, Kramnik-Shirov Counterattack",
    "moves": "c4 e5 Nc3 Bb4",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
-    0.04,
-    0.085,
-    0.068,
-    0.07
+    0.049,
+    0.08,
+    0.071,
+    0.065
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 Nc3 c6",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
-    0.051,
-    0.064,
-    0.057,
-    0.043
-   ]
-  },
-  {
-   "kind": "off",
-   "name": null,
-   "moves": "c4 e5 Nc3 Qf6",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
-   "shares": [
-    0.051,
-    0.02,
-    0.006,
-    0.001
-   ]
-  },
-  {
-   "kind": "off",
-   "name": null,
-   "moves": "c4 e5 Nc3 f5",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
-   "shares": [
-    0.03,
-    0.031,
-    0.051,
-    0.079
+    0.049,
+    0.063,
+    0.053,
+    0.039
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 Nc3 Nf6 Nf3 d6",
-   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3",
+   "from": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Nd5",
    "shares": [
     null,
-    null,
-    0.202,
-    0.144
-   ]
-  },
-  {
-   "kind": "off",
-   "name": null,
-   "moves": "c4 Nf6 g3 e6",
-   "from": "c4 Nf6 g3 g6 Bg2 Bg7 Nc3 O-O e4",
-   "shares": [
-    null,
-    null,
-    0.23,
-    0.241
-   ]
-  },
-  {
-   "kind": "off",
-   "name": null,
-   "moves": "c4 e5 g3 Bc5",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
-   "shares": [
-    null,
-    0.22,
-    0.189,
-    0.092
+    0.121,
+    0.178,
+    0.139
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 g3 Nc6",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "shares": [
-    null,
-    0.216,
-    0.181,
-    0.178
+    0.203,
+    0.186,
+    0.182,
+    0.216
+   ]
+  },
+  {
+   "kind": "off",
+   "name": null,
+   "moves": "c4 e5 g3 Bc5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
+   "shares": [
+    0.162,
+    0.183,
+    0.159,
+    0.086
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 g3 d5",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "shares": [
-    null,
-    0.127,
-    0.079,
-    0.051
+    0.112,
+    0.115,
+    0.081,
+    0.042
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 g3 d6",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "shares": [
-    null,
-    0.078,
-    0.097,
-    0.089
-   ]
-  },
-  {
-   "kind": "off",
-   "name": null,
-   "moves": "c4 e5 g3 f5",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
-   "shares": [
-    null,
-    0.033,
-    0.046,
-    0.105
+    0.071,
+    0.07,
+    0.096,
+    0.081
    ]
   },
   {
    "kind": "off",
    "name": null,
    "moves": "c4 e5 g3 c6",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "shares": [
-    null,
-    0.016,
-    0.071,
+    0.061,
+    0.035,
+    0.059,
+    0.086
+   ]
+  },
+  {
+   "kind": "off",
+   "name": null,
+   "moves": "c4 e5 g3 f5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
+   "shares": [
+    0.025,
+    0.034,
+    0.047,
     0.096
    ]
   },
   {
    "kind": "off",
    "name": null,
-   "moves": "c4 e5 g3 Nf6 Bg2 c6",
-   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5",
+   "moves": "c4 e5 g3 Nf6 Bg2 Bc5",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
    "shares": [
     null,
+    0.357,
+    0.338,
+    0.216
+   ]
+  },
+  {
+   "kind": "off",
+   "name": null,
+   "moves": "c4 e5 g3 Nf6 Bg2 c6",
+   "from": "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O",
+   "shares": [
     null,
+    0.17,
+    0.218,
+    0.287
+   ]
+  },
+  {
+   "kind": "off",
+   "name": null,
+   "moves": "c4 Nf6 g3 e6",
+   "from": "c4 Nf6 g3 g6 Bg2 Bg7 Nc3 O-O e4 d6 Nge2 c5",
+   "shares": [
     null,
-    0.335
+    0.139,
+    0.217,
+    0.207
    ]
   }
  ],
  "replies": {
   "c4": {
    "Nf6": [
-    0.069,
-    0.08,
-    0.136,
-    0.224
+    0.06,
+    0.084,
+    0.14,
+    0.223
    ],
    "e5": [
-    0.531,
-    0.454,
-    0.363,
-    0.264
+    0.496,
+    0.446,
+    0.356,
+    0.252
    ],
    "e6": [
-    0.046,
-    0.088,
-    0.098,
-    0.123
+    0.062,
+    0.083,
+    0.097,
+    0.121
    ],
    "c5": [
-    0.079,
-    0.081,
+    0.084,
+    0.086,
     0.103,
-    0.115
+    0.119
    ],
    "c6": [
-    0.021,
-    0.047,
-    0.056,
-    0.076
+    0.028,
+    0.045,
+    0.059,
+    0.08
    ],
    "g6": [
-    0.031,
+    0.028,
     0.039,
-    0.057,
-    0.056
+    0.055,
+    0.058
    ],
    "d5": [
-    0.125,
-    0.124,
-    0.092,
-    0.05
+    0.123,
+    0.122,
+    0.095,
+    0.049
+   ],
+   "Nc6": [
+    0.037,
+    0.021,
+    0.012,
+    0.01
    ]
   },
   "c4 Nf6 Nc3": {
    "g6": [
     null,
-    0.43,
-    0.367,
-    0.341
+    0.368,
+    0.356,
+    0.363
    ],
    "e6": [
     null,
-    0.162,
+    0.163,
     0.245,
-    0.269
+    0.274
    ],
    "c6": [
     null,
-    0.039,
-    0.052,
-    0.053
+    0.037,
+    0.054,
+    0.05
    ],
    "d5": [
     null,
-    0.056,
-    0.089,
-    0.069
+    0.081,
+    0.081,
+    0.065
    ],
    "d6": [
     null,
-    0.039,
-    0.039,
-    0.061
+    0.055,
+    0.055,
+    0.057
    ],
    "c5": [
     null,
-    0.006,
-    0.044,
-    0.072
+    0.018,
+    0.043,
+    0.075
    ],
    "e5": [
     null,
-    0.156,
-    0.122,
-    0.108
+    0.172,
+    0.115,
+    0.094
    ],
    "Nc6": [
     null,
-    0.106,
-    0.031,
-    0.01
+    0.095,
+    0.039,
+    0.009
+   ]
+  },
+  "c4 Nf6 Nc3 g6 e4": {
+   "d6": [
+    null,
+    null,
+    0.527,
+    0.664
+   ],
+   "Bg7": [
+    null,
+    null,
+    0.438,
+    0.307
    ]
   },
   "c4 Nf6 Nc3 g6 e4 d6 d4": {
+   "Bg7": [
+    null,
+    0.981,
+    0.983,
+    0.981
+   ]
+  },
+  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3": {
+   "O-O": [
+    null,
+    0.856,
+    0.882,
+    0.955
+   ],
+   "Bg4": [
+    null,
+    0.109,
+    0.065,
+    0.02
+   ]
+  },
+  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2": {
+   "e5": [
+    null,
+    null,
+    0.321,
+    0.594
+   ],
+   "Nbd7": [
+    null,
+    null,
+    0.335,
+    0.18
+   ],
+   "Nc6": [
+    null,
+    null,
+    0.132,
+    0.093
+   ],
+   "c5": [
+    null,
+    null,
+    0.09,
+    0.06
+   ],
+   "Bg4": [
+    null,
+    null,
+    0.08,
+    0.045
+   ]
+  },
+  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O": {
+   "Nc6": [
+    null,
+    null,
+    null,
+    0.91
+   ],
+   "exd4": [
+    null,
+    null,
+    null,
+    0.09
+   ]
+  },
+  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5": {
+   "Ne7": [
+    null,
+    null,
+    null,
+    1
+   ]
+  },
+  "c4 e5 Nc3": {
+   "Nf6": [
+    0.279,
+    0.339,
+    0.389,
+    0.387
+   ],
+   "Nc6": [
+    0.219,
+    0.198,
+    0.156,
+    0.21
+   ],
+   "Bc5": [
+    0.155,
+    0.14,
+    0.136,
+    0.085
+   ],
+   "d6": [
+    0.079,
+    0.08,
+    0.09,
+    0.097
+   ],
+   "Bb4": [
+    0.049,
+    0.08,
+    0.071,
+    0.065
+   ],
+   "c6": [
+    0.049,
+    0.063,
+    0.053,
+    0.039
+   ],
+   "f5": [
+    0.036,
+    0.028,
+    0.05,
+    0.079
+   ]
+  },
+  "c4 e5 Nc3 Nf6 Nf3": {
+   "Nc6": [
+    null,
+    0.558,
+    0.498,
+    0.676
+   ],
+   "d6": [
+    null,
+    0.121,
+    0.178,
+    0.139
+   ],
+   "e4": [
+    null,
+    0.107,
+    0.113,
+    0.088
+   ],
+   "Bb4": [
+    null,
+    0.053,
+    0.073,
+    0.027
+   ],
+   "d5": [
+    null,
+    0.053,
+    0.036,
+    0.021
+   ],
+   "Bc5": [
+    null,
+    0.083,
+    0.071,
+    0.028
+   ]
+  },
+  "c4 e5 Nc3 Nf6 Nf3 Nc6 g3": {
+   "Bb4": [
+    null,
+    null,
+    null,
+    0.343
+   ],
+   "d5": [
+    null,
+    null,
+    null,
+    0.366
+   ],
+   "Bc5": [
+    null,
+    null,
+    null,
+    0.291
+   ]
+  },
+  "c4 e6 Nc3": {
+   "d5": [
+    null,
+    0.4,
+    0.379,
+    0.606
+   ],
+   "Nf6": [
+    null,
+    0.13,
+    0.175,
+    0.146
+   ],
+   "c5": [
+    null,
+    0.059,
+    0.077,
+    0.045
+   ],
+   "c6": [
+    null,
+    0.077,
+    0.082,
+    0.045
+   ]
+  },
+  "c4 e6 Nc3 d5 cxd5": {
+   "exd5": [
+    null,
+    1,
+    1,
+    1
+   ]
+  },
+  "c4 e6 Nc3 d5 cxd5 exd5 d4": {
+   "Nf6": [
+    null,
+    0.641,
+    0.671,
+    0.592
+   ],
+   "c6": [
+    null,
+    0.114,
+    0.161,
+    0.282
+   ],
+   "Bb4": [
+    null,
+    0.086,
+    0.056,
+    0.027
+   ],
+   "c5": [
+    null,
+    0.07,
+    0.029,
+    0.034
+   ]
+  },
+  "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5": {
+   "Be7": [
+    null,
+    0.556,
+    0.506,
+    0.494
+   ],
+   "Bb4": [
+    null,
+    0.225,
+    0.139,
+    0.059
+   ],
+   "c6": [
+    null,
+    0.124,
+    0.248,
+    0.366
+   ],
+   "Nbd7": [
+    null,
+    0.047,
+    0.059,
+    0.057
+   ]
+  },
+  "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5 Be7 e3": {
+   "O-O": [
+    null,
+    null,
+    null,
+    0.61
+   ],
+   "c6": [
+    null,
+    null,
+    null,
+    0.271
+   ],
+   "h6": [
+    null,
+    null,
+    null,
+    0.098
+   ]
+  },
+  "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5 Be7 e3 O-O Bd3": {
+   "h6": [
+    null,
+    null,
+    null,
+    0.455
+   ],
+   "c6": [
+    null,
+    null,
+    null,
+    0.434
+   ],
+   "Nbd7": [
+    null,
+    null,
+    null,
+    0.111
+   ]
+  },
+  "c4 c5 Nc3": {
+   "Nc6": [
+    null,
+    0.468,
+    0.535,
+    0.551
+   ],
+   "e6": [
+    null,
+    0.109,
+    0.133,
+    0.105
+   ],
+   "d6": [
+    null,
+    0.144,
+    0.101,
+    0.064
+   ],
+   "Nf6": [
+    null,
+    0.124,
+    0.11,
+    0.145
+   ],
+   "g6": [
+    null,
+    0.044,
+    0.058,
+    0.076
+   ]
+  },
+  "c4 c5 Nc3 Nc6 g3": {
+   "g6": [
+    null,
+    0.344,
+    0.379,
+    0.457
+   ],
+   "Nf6": [
+    null,
+    0.201,
+    0.165,
+    0.17
+   ],
+   "e5": [
+    null,
+    0.123,
+    0.086,
+    0.086
+   ],
+   "e6": [
+    null,
+    0.156,
+    0.147,
+    0.125
+   ],
+   "d6": [
+    null,
+    0.117,
+    0.152,
+    0.127
+   ]
+  },
+  "c4 c5 Nc3 Nc6 g3 g6 Bg2": {
    "Bg7": [
     null,
     null,
@@ -412,523 +844,696 @@
     1
    ]
   },
-  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3": {
-   "O-O": [
-    null,
-    null,
-    0.804,
-    0.942
-   ],
-   "Bg4": [
-    null,
-    null,
-    0.103,
-    0.027
-   ],
-   "Nbd7": [
-    null,
-    null,
-    0.093,
-    0.032
-   ]
-  },
-  "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2": {
-   "e5": [
-    null,
-    null,
-    null,
-    0.786
-   ],
-   "Nc6": [
-    null,
-    null,
-    null,
-    0.102
-   ],
-   "Nbd7": [
-    null,
-    null,
-    null,
-    0.112
-   ]
-  },
-  "c4 e5 Nc3": {
-   "Nf6": [
-    0.263,
-    0.318,
-    0.384,
-    0.392
-   ],
-   "Nc6": [
-    0.227,
-    0.199,
-    0.16,
-    0.194
-   ],
-   "Bc5": [
-    0.177,
-    0.145,
-    0.135,
-    0.087
-   ],
-   "d6": [
-    0.081,
-    0.089,
-    0.088,
-    0.094
-   ],
-   "Bb4": [
-    0.04,
-    0.085,
-    0.068,
-    0.07
-   ],
-   "c6": [
-    0.051,
-    0.064,
-    0.057,
-    0.043
-   ],
-   "Qf6": [
-    0.051,
-    0.02,
-    0.006,
-    0.001
-   ],
-   "f5": [
-    0.03,
-    0.031,
-    0.051,
-    0.079
-   ]
-  },
-  "c4 e5 Nc3 Nf6 Nf3": {
-   "Nc6": [
-    null,
-    null,
-    0.569,
-    0.74
-   ],
-   "d6": [
-    null,
-    null,
-    0.202,
-    0.144
-   ],
-   "e4": [
-    null,
-    null,
-    0.074,
-    0.072
-   ],
-   "Bb4": [
-    null,
-    null,
-    0.069,
-    0.018
-   ],
-   "Bc5": [
-    null,
-    null,
-    0.085,
-    0.025
-   ]
-  },
-  "c4 e6 Nc3": {
-   "d5": [
-    null,
-    0.409,
-    0.375,
-    0.591
-   ],
-   "Nf6": [
-    null,
-    0.171,
-    0.165,
-    0.154
-   ],
-   "Nc6": [
-    null,
-    0.055,
-    0.023,
-    0.003
-   ],
-   "c5": [
-    null,
-    0.061,
-    0.072,
-    0.049
-   ],
-   "d6": [
-    null,
-    0.024,
-    0.055,
-    0.025
-   ],
-   "c6": [
-    null,
-    0.116,
-    0.104,
-    0.044
-   ],
-   "b6": [
-    null,
-    0.043,
-    0.051,
-    0.046
-   ]
-  },
-  "c4 e6 Nc3 d5 cxd5": {
-   "exd5": [
-    null,
-    null,
-    null,
-    1
-   ]
-  },
-  "c4 e6 Nc3 d5 cxd5 exd5 d4": {
-   "Nf6": [
-    null,
-    null,
-    0.72,
-    0.696
-   ],
-   "c6": [
-    null,
-    null,
-    0.209,
-    0.273
-   ]
-  },
-  "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5": {
-   "Be7": [
-    null,
-    null,
-    null,
-    0.58
-   ],
-   "c6": [
-    null,
-    null,
-    null,
-    0.377
-   ]
-  },
-  "c4 c5 Nc3": {
-   "Nc6": [
-    null,
-    0.476,
-    0.538,
-    0.569
-   ],
-   "e6": [
-    null,
-    0.095,
-    0.133,
-    0.095
-   ],
-   "d6": [
-    null,
-    0.164,
-    0.099,
-    0.059
-   ],
-   "Nf6": [
-    null,
-    0.116,
-    0.101,
-    0.14
-   ],
-   "g6": [
-    null,
-    0.042,
-    0.066,
-    0.072
-   ],
-   "e5": [
-    null,
-    0.053,
-    0.023,
-    0.014
-   ]
-  },
-  "c4 c5 Nc3 Nc6 g3": {
-   "g6": [
-    null,
-    null,
-    null,
-    0.456
-   ],
-   "Nf6": [
-    null,
-    null,
-    null,
-    0.19
-   ],
-   "e5": [
-    null,
-    null,
-    null,
-    0.089
-   ],
-   "e6": [
-    null,
-    null,
-    null,
-    0.133
-   ],
-   "d6": [
-    null,
-    null,
-    null,
-    0.133
-   ]
-  },
   "c4 c6 Nc3": {
    "d5": [
     null,
-    null,
-    0.783,
-    0.799
+    0.765,
+    0.773,
+    0.778
    ],
    "d6": [
     null,
-    null,
-    0.059,
-    0.07
+    0.045,
+    0.044,
+    0.06
    ],
    "Nf6": [
     null,
-    null,
-    0.099,
-    0.078
+    0.078,
+    0.078,
+    0.08
    ],
    "e6": [
     null,
-    null,
-    0.059,
-    0.053
+    0.05,
+    0.05,
+    0.051
    ]
   },
   "c4 c6 Nc3 d5 cxd5": {
    "cxd5": [
     null,
-    null,
-    null,
+    1,
+    1,
     1
    ]
   },
   "c4 c6 Nc3 d5 cxd5 cxd5 d4": {
    "Nf6": [
     null,
-    null,
-    0.507,
-    0.577
+    0.5,
+    0.478,
+    0.537
    ],
    "Nc6": [
     null,
-    null,
-    0.231,
-    0.281
+    0.226,
+    0.228,
+    0.303
    ],
    "Bf5": [
     null,
+    0.105,
+    0.127,
+    0.041
+   ],
+   "e6": [
     null,
-    0.135,
-    0.048
+    0.141,
+    0.121,
+    0.089
+   ]
+  },
+  "c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Bf4": {
+   "Nc6": [
+    null,
+    null,
+    0.364,
+    0.478
+   ],
+   "a6": [
+    null,
+    null,
+    0.232,
+    0.272
    ],
    "e6": [
     null,
     null,
-    0.094,
-    0.077
+    0.152,
+    0.184
+   ],
+   "Bf5": [
+    null,
+    null,
+    0.252,
+    0.066
    ]
   },
   "c4 g6 Nc3": {
    "Bg7": [
     null,
+    0.916,
+    0.972,
+    0.951
+   ],
+   "Nf6": [
     null,
-    0.993,
-    0.962
+    0.058,
+    0.012,
+    0.024
    ]
   },
-  "c4 Nf6 g3": {
-   "g6": [
+  "c4 g6 Nc3 Bg7 g3": {
+   "d6": [
     null,
     null,
-    0.351,
-    0.416
-   ],
-   "e6": [
-    null,
-    null,
-    0.23,
-    0.241
+    0.205,
+    0.295
    ],
    "c6": [
     null,
     null,
-    0.109,
-    0.075
-   ],
-   "e5": [
-    null,
-    null,
-    0.098,
-    0.077
-   ],
-   "d5": [
-    null,
-    null,
-    0.132,
-    0.071
+    0.1,
+    0.105
    ],
    "c5": [
     null,
     null,
-    0.017,
-    0.062
+    0.03,
+    0.134
    ],
-   "d6": [
+   "e6": [
     null,
     null,
-    0.063,
-    0.058
-   ]
-  },
-  "c4 Nf6 g3 g6 Bg2": {
-   "Bg7": [
-    null,
-    null,
-    null,
-    1
-   ]
-  },
-  "c4 Nf6 g3 g6 Bg2 Bg7 Nc3": {
-   "O-O": [
-    null,
-    null,
-    null,
-    0.776
+    0.154,
+    0.084
    ],
-   "d6": [
+   "Nf6": [
     null,
     null,
+    0.342,
+    0.253
+   ],
+   "e5": [
     null,
-    0.185
+    null,
+    0.032,
+    0.051
+   ],
+   "b6": [
+    null,
+    null,
+    0.065,
+    0.04
    ]
   },
   "c4 e5 g3": {
    "Nf6": [
-    null,
-    0.302,
-    0.317,
-    0.371
+    0.264,
+    0.285,
+    0.318,
+    0.353
    ],
    "Bc5": [
-    null,
-    0.22,
-    0.189,
-    0.092
+    0.162,
+    0.183,
+    0.159,
+    0.086
    ],
    "Nc6": [
-    null,
-    0.216,
-    0.181,
-    0.178
+    0.203,
+    0.186,
+    0.182,
+    0.216
    ],
    "d5": [
-    null,
-    0.127,
-    0.079,
-    0.051
+    0.112,
+    0.115,
+    0.081,
+    0.042
    ],
    "d6": [
-    null,
-    0.078,
-    0.097,
-    0.089
-   ],
-   "f5": [
-    null,
-    0.033,
-    0.046,
-    0.105
+    0.071,
+    0.07,
+    0.096,
+    0.081
    ],
    "c6": [
-    null,
-    0.016,
-    0.071,
+    0.061,
+    0.035,
+    0.059,
+    0.086
+   ],
+   "f5": [
+    0.025,
+    0.034,
+    0.047,
     0.096
    ]
   },
   "c4 e5 g3 Nf6 Bg2": {
    "d5": [
     null,
+    0.2,
+    0.162,
+    0.228
+   ],
+   "Bc5": [
+    null,
+    0.357,
+    0.338,
+    0.216
+   ],
+   "c6": [
+    null,
+    0.17,
+    0.218,
+    0.287
+   ],
+   "Nc6": [
+    null,
+    0.187,
+    0.138,
+    0.165
+   ],
+   "d6": [
+    null,
+    0.03,
+    0.073,
+    0.058
+   ]
+  },
+  "c4 e5 g3 Nf6 Bg2 d5 cxd5": {
+   "Nxd5": [
     null,
     null,
-    0.239
+    null,
+    1
+   ]
+  },
+  "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3": {
+   "Nb6": [
+    null,
+    null,
+    0.051,
+    0.381
+   ],
+   "Nxc3": [
+    null,
+    null,
+    0.636,
+    0.279
    ],
    "c6": [
     null,
     null,
-    null,
-    0.335
+    0.124,
+    0.114
    ],
-   "Bc5": [
+   "Be6": [
     null,
     null,
+    0.189,
+    0.225
+   ]
+  },
+  "c4 Nf6 g3": {
+   "g6": [
     null,
-    0.188
+    0.345,
+    0.35,
+    0.411
+   ],
+   "e6": [
+    null,
+    0.139,
+    0.217,
+    0.207
+   ],
+   "c6": [
+    null,
+    0.041,
+    0.072,
+    0.084
+   ],
+   "e5": [
+    null,
+    0.165,
+    0.117,
+    0.088
+   ],
+   "d5": [
+    null,
+    0.149,
+    0.107,
+    0.068
+   ],
+   "c5": [
+    null,
+    0.031,
+    0.04,
+    0.063
+   ],
+   "d6": [
+    null,
+    0.041,
+    0.049,
+    0.06
    ],
    "Nc6": [
     null,
+    0.072,
+    0.039,
+    0.013
+   ]
+  },
+  "c4 Nf6 g3 g6 Bg2": {
+   "Bg7": [
     null,
     null,
-    0.178
+    0.985,
+    0.971
+   ]
+  },
+  "c4 Nf6 g3 g6 Bg2 Bg7 Nc3": {
+   "O-O": [
+    null,
+    0.74,
+    0.667,
+    0.725
    ],
+   "c6": [
+    null,
+    0.053,
+    0.132,
+    0.09
+   ],
+   "d6": [
+    null,
+    0.2,
+    0.186,
+    0.164
+   ]
+  },
+  "c4 Nf6 g3 g6 Bg2 Bg7 Nc3 O-O e4": {
    "d6": [
     null,
     null,
     null,
-    0.061
+    1
+   ]
+  },
+  "c4 e5 g3 Bc5 Bg2": {
+   "Bxf2": [
+    null,
+    0.056,
+    0.041,
+    0
+   ],
+   "Nf6": [
+    null,
+    0.261,
+    0.239,
+    0.154
+   ],
+   "c6": [
+    null,
+    0.117,
+    0.092,
+    0.173
+   ],
+   "Qf6": [
+    null,
+    0.194,
+    0.157,
+    0.135
+   ],
+   "Nc6": [
+    null,
+    0.111,
+    0.143,
+    0.179
+   ],
+   "d6": [
+    null,
+    0.261,
+    0.328,
+    0.359
+   ]
+  },
+  "c4 Nf6 d4": {
+   "d5": [
+    0.241,
+    0.188,
+    0.11,
+    0.033
+   ],
+   "e6": [
+    0.162,
+    0.244,
+    0.32,
+    0.377
+   ],
+   "g6": [
+    0.272,
+    0.34,
+    0.317,
+    0.298
+   ],
+   "e5": [
+    0.042,
+    0.032,
+    0.071,
+    0.069
+   ],
+   "c5": [
+    0.018,
+    0.032,
+    0.061,
+    0.127
+   ],
+   "d6": [
+    0.114,
+    0.089,
+    0.074,
+    0.056
+   ],
+   "Nc6": [
+    0.083,
+    0.024,
+    0.007,
+    0.007
+   ]
+  },
+  "c4 Nf6 d4 d5 cxd5": {
+   "Nxd5": [
+    0.784,
+    0.722,
+    0.73,
+    0.714
+   ],
+   "Qxd5": [
+    0.195,
+    0.256,
+    0.232,
+    0.208
+   ]
+  },
+  "c4 Nf6 d4 d5 cxd5 Nxd5 e4": {
+   "Nb4": [
+    null,
+    0.108,
+    0.037,
+    0.007
+   ],
+   "Nf6": [
+    null,
+    0.44,
+    0.485,
+    0.535
+   ],
+   "Nb6": [
+    null,
+    0.452,
+    0.479,
+    0.459
+   ]
+  },
+  "c4 Nc6 d4": {
+   "d5": [
+    0.149,
+    0.22,
+    0.319,
+    0.19
+   ],
+   "e5": [
+    0.373,
+    0.243,
+    0.254,
+    0.671
+   ],
+   "e6": [
+    0.112,
+    0.189,
+    0.172,
+    0.058
+   ],
+   "Nf6": [
+    0.199,
+    0.204,
+    0.153,
+    0.041
+   ],
+   "Nxd4": [
+    0.062,
+    0.022,
+    0.014,
+    0
+   ],
+   "d6": [
+    0.05,
+    0.083,
+    0.045,
+    0.029
+   ]
+  },
+  "c4 Nc6 d4 d5 cxd5": {
+   "Nxd4": [
+    null,
+    0.051,
+    0.011,
+    0.003
+   ],
+   "Qxd5": [
+    null,
+    0.843,
+    0.944,
+    0.987
+   ],
+   "Nb4": [
+    null,
+    0.106,
+    0.045,
+    0.01
+   ]
+  },
+  "c4 d5 d4": {
+   "dxc4": [
+    0.441,
+    0.371,
+    0.251,
+    0.142
+   ],
+   "Nf6": [
+    0.162,
+    0.166,
+    0.167,
+    0.111
+   ],
+   "e6": [
+    0.141,
+    0.19,
+    0.247,
+    0.356
+   ],
+   "c6": [
+    0.091,
+    0.131,
+    0.18,
+    0.271
+   ],
+   "Nc6": [
+    0.057,
+    0.037,
+    0.033,
+    0.024
+   ]
+  },
+  "c4 d5 d4 dxc4 e4": {
+   "Nf6": [
+    0.213,
+    0.167,
+    0.141,
+    0.134
+   ],
+   "e6": [
+    0.151,
+    0.191,
+    0.226,
+    0.138
+   ],
+   "b5": [
+    0.102,
+    0.194,
+    0.194,
+    0.16
+   ],
+   "Nc6": [
+    0.268,
+    0.173,
+    0.133,
+    0.073
+   ],
+   "e5": [
+    0.109,
+    0.14,
+    0.164,
+    0.333
+   ]
+  },
+  "c4 d5 d4 dxc4 e4 Nf6 e5": {
+   "Ne4": [
+    null,
+    0.288,
+    0.115,
+    null
+   ],
+   "Nd5": [
+    null,
+    0.553,
+    0.734,
+    null
+   ],
+   "Nfd7": [
+    null,
+    0.094,
+    0.109,
+    null
+   ],
+   "Ng4": [
+    null,
+    0.065,
+    0.042,
+    null
    ]
   }
  },
  "searches": {
+  "r1bq1rk1/pp1pppbp/2n2np1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQ1RK1 w - - 6 7|500000": "info depth 18 seldepth 26 multipv 1 score cp 37 nodes 500462 nps 434806 hashfull 199 time 1151 pv d2d4 c5d4 f3d4 c6d4 d1d4 d7d6 d4d3 d8a5 b2b3",
   "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9|500000": "info depth 19 seldepth 31 multipv 1 score cp 53 nodes 461106 nps 591920 hashfull 181 time 779 pv a1b1 a7a5 a2a3 f6d7 b2b4 g8h8 h2h3 h7h6 f1e1 f7f5",
   "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8|100000": "info depth 14 seldepth 20 multipv 1 score cp -55 nodes 66807 nps 681704 hashfull 26 time 98 pv c6e7 c1e3 f6d7 d1c2 h7h6 f3d2 a7a5 f2f3 b7b6 e3f2",
   "r1bq1rk1/ppp2pbp/2np1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8|100000": "info depth 15 seldepth 25 multipv 1 score cp 56 nodes 79997 nps 624976 hashfull 29 time 128 pv d4d5 c6e7 a2a3 f6h5 f1e1 h7h6 f3d2 h5f4 e2f1 f7f5 b2b4 a7a5 a1b1 a5b4 a3b4",
-  "r1bqk1nr/pp1pppbp/2n3p1/2p5/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 5|500000": "info depth 18 seldepth 29 multipv 1 score cp 14 nodes 448350 nps 643256 hashfull 189 time 697 pv e2e3 e7e6 d2d4 c5d4 e3d4 c6d4 g1f3 d4f3 d1f3 g8e7 c1g5 e8g8 a1d1 h7h6 g5f6 g7f6 f3f6 d7d5 e1g1",
-  "r1bqkb1r/pp2pppp/2n2n2/3p4/3P4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 3 6|500000": "info depth 21 seldepth 31 multipv 1 score cp 21 nodes 500461 nps 427379 hashfull 184 time 1171 pv e2e3 g7g6 f1d3 f8g7 h2h3 e8g8 e1g1 f8e8 c1d2 e7e5 d4e5 c6e5 f3e5 e8e5 a1c1",
+  "r1bqk1nr/pp1pppbp/2n3p1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQK2R b KQkq - 3 5|100000": "info depth 12 seldepth 20 multipv 1 score cp -20 nodes 62931 nps 731755 hashfull 27 time 86 pv d7d6 a2a3 c6d4 a1b1 g8f6 e1g1 e8g8 b2b4 d4f3 g2f3",
+  "r1bqk1nr/pp1pppbp/2n3p1/2p5/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 5|100000": "info depth 16 seldepth 26 multipv 1 score cp 15 nodes 100020 nps 714428 hashfull 34 time 140 pv g1f3 d7d6 e1g1 c8f5 h2h3 d8c8 g1h2 g8f6 b2b3 e8g8 c1b2 f5d7",
+  "r1bqk2r/pp1pppbp/2n2np1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQ1RK1 b kq - 5 6|100000": "info depth 12 seldepth 21 multipv 1 score cp -23 nodes 53782 nps 537820 hashfull 18 time 100 pv e8g8 d2d4 d7d5 d4c5 d5d4 c3b5 f6e8 c1f4",
+  "r1bqk2r/pp1pppbp/2n2np1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQK2R w KQkq - 4 6|100000": "info depth 15 seldepth 22 multipv 1 score cp 53 nodes 92724 nps 506688 hashfull 28 time 183 pv d2d4 c5d4 f3d4 e8g8 e1g1 d7d5 c4d5 f6d5 d4c6 b7c6 c3d5 c6d5 d1d5",
+  "r1bqk2r/pppp1ppp/2n2n2/3Np3/1bP5/5NP1/PP1PPP1P/R1BQKB1R b KQkq - 2 5|500000": "info depth 18 seldepth 29 multipv 1 score cp -9 nodes 371922 nps 673771 hashfull 137 time 552 pv e5e4 f3h4 e8g8 f1g2 d7d6 d5b4 c6b4 a2a3 b4a6 d2d3 e4d3 e2d3 f8e8 c1e3 f6g4 e1g1 g4e3 f2e3 d8e7 f1e1 c7c6 e3e4 g7g6",
+  "r1bqk2r/pppp1ppp/2n2n2/4p3/1bP5/2N2NP1/PP1PPP1P/R1BQKB1R w KQkq - 1 5|100000": "info depth 16 seldepth 21 multipv 1 score cp 24 nodes 100099 nps 704922 hashfull 42 time 142 pv f1g2 d7d6 e1g1 h7h6 c3d5 b4c5 e2e3 e8g8 d2d4 c5b6 c1d2 e5d4",
+  "r1bqkb1r/1p2pppp/p1n2n2/3p4/3P1B2/2N1P3/PP3PPP/R2QKBNR w KQkq - 0 7|500000": "info depth 17 seldepth 23 multipv 1 score cp 21 nodes 410168 nps 651060 hashfull 160 time 630 pv g1f3 c8g4 h2h3 g4f3 d1f3 e7e6 f1e2 f8d6 f4g5 h7h6 g5h4 d6e7 a1c1 e8g8 e1g1 f6e8 h4e7 c6e7",
+  "r1bqkb1r/pp2pppp/2n2n2/3p4/3P1B2/2N1P3/PP3PPP/R2QKBNR b KQkq - 0 6|100000": "info depth 14 seldepth 27 multipv 1 score cp -30 nodes 93701 nps 485497 hashfull 32 time 193 pv c8g4 d1b3 c6a5 f1b5 g4d7 b3a4 a5c6 g1f3 e7e6 e1g1 a7a6 b5c6 d7c6 a4b3 f8d6 f3e5 d6e5 d4e5",
+  "r1bqkb1r/pp2pppp/2n2n2/3p4/3P1B2/2N5/PP2PPPP/R2QKBNR w KQkq - 3 6|100000": "info depth 15 seldepth 21 multipv 1 score cp 36 nodes 58932 nps 446454 hashfull 17 time 132 pv e2e3 c8g4 d1b3 c6a5 f1b5 g4d7 b3a4 a5c6 g1f3 e7e6 f3e5 c6e5 f4e5 a7a6 b5d7 f6d7",
+  "r1bqkb1r/ppp1pppp/2n5/3P4/Qn2P3/8/PP3PPP/RNB1KBNR b KQkq - 0 6|100000": "info depth 14 seldepth 24 multipv 1 score cp -469 nodes 46748 nps 677507 hashfull 18 time 69 pv e7e5 d5c6 b7b5 f1b5 f8c5 b1c3 e8g8 g1f3 c8g4 f3e5 d8h4 e5g4 h4g4",
+  "r1bqkb1r/ppp1pppp/2n5/8/Qn1PP3/8/PP3PPP/RNB1KBNR w KQkq - 3 6|100000": "info depth 14 seldepth 24 multipv 1 score cp 403 nodes 43018 nps 518289 hashfull 17 time 83 pv d4d5 e7e5 d5c6 b7b5 f1b5 a8b8 b5e2 f8c5",
+  "r1bqkb1r/ppp2ppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQ1RK1 b kq - 5 7|500000": "info depth 23 seldepth 25 multipv 1 score cp -15 nodes 500542 nps 415387 hashfull 198 time 1205 pv f8e7 d2d3 c8e6 c1e3 e8g8 a2a3 b6d5 c3d5 e6d5 d1a4 h7h6 a1c1 f8e8 f1d1 a7a6 a4g4 e7f8 b2b4 e8e6 f3d2 d5g2 g1g2",
+  "r1bqkb1r/ppp2ppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQK2R w KQkq - 4 7|100000": "info depth 16 seldepth 24 multipv 1 score cp 13 nodes 89835 nps 460692 hashfull 31 time 195 pv d2d3 f8e7 e1g1 c8e6 a2a3 e8g8 c1e3 b6d5 c3d5 e6d5 a1c1 a7a5 d1a4 d8d7 f3d2 f8d8",
+  "r1bqkb1r/ppp2ppp/2P5/4p3/Qn2P3/8/PP3PPP/RNB1KBNR b KQkq - 0 7|500000": "info depth 19 seldepth 40 multipv 1 score cp -498 nodes 500423 nps 554178 hashfull 202 time 903 pv b7b5 f1b5 a8b8 b5e2 d8h4 b1c3 f8c5 g2g3 h4f6 c1e3 c5e3 f2e3 f6g5 c3d1 c8g4 g1f3 g4f3 e2f3 b4d3 e1e2 b8d8 a4c2 d3b4 c2c3 d8d1 a1d1",
+  "r1bqkb1r/ppp2ppp/2n5/3Pp3/Qn2P3/8/PP3PPP/RNB1KBNR w KQkq e6 0 7|100000": "info depth 14 seldepth 24 multipv 1 score cp 393 nodes 18499 nps 544088 hashfull 7 time 34 pv d5c6 b7b5 a4d1 c8e6 g1f3 d8d1 e1d1 b4a2 c1e3 a7a6 f1e2 f7f6",
   "r1bqkb1r/pppp1ppp/2n2n2/4p3/2P5/2N2N2/PP1PPPPP/R1BQKB1R w KQkq - 4 4|100000": "info depth 14 seldepth 21 multipv 1 score cp -2 nodes 87370 nps 371787 hashfull 35 time 235 pv e2e3 f8b4 d1c2 b4c3 c2c3 d8e7 f1e2 d7d5 d2d3 d5c4 c3c4 c8e6 c4c3 e8c8",
-  "r1bqkb1r/pppp1ppp/2n2n2/4p3/2P5/2N2NP1/PP1PPP1P/R1BQKB1R b KQkq - 0 4|500000": "info depth 19 seldepth 32 multipv 1 score cp -9 nodes 379337 nps 645130 hashfull 129 time 588 pv d7d5 c4d5 f6d5 f1g2 d5c3 b2c3 e5e4 f3d4 c6d4 c3d4 d8d4 a1b1 d4c4 c1b2 c8e6 e1g1 e8c8 b2e5 c7c6 e5f4 d8d7 b1c1 c4b5 g2e4 f8a3 c1b1 b5a5",
+  "r1bqkb1r/pppp1ppp/2n2n2/4p3/2P5/2N2NP1/PP1PPP1P/R1BQKB1R b KQkq - 0 4|100000": "info depth 15 seldepth 17 multipv 1 score cp 1 nodes 62156 nps 758000 hashfull 19 time 82 pv d7d5 d2d4 d5c4 d4d5 c6b4 f3e5 b4d5 f1g2 c8e6 c3d5 e6d5 e1g1 d5g2 g1g2 d8d1",
   "r1bqkbnr/pp1ppp1p/2n3p1/2p5/2P5/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 4|100000": "info depth 14 seldepth 20 multipv 1 score cp 5 nodes 78090 nps 697232 hashfull 25 time 112 pv f1g2 f8g7 g1f3 d7d6 e1g1 e7e5 b2b3 g8e7 c1b2 e8g8",
   "r1bqkbnr/pp1ppp1p/2n3p1/2p5/2P5/2N3P1/PP1PPPBP/R1BQK1NR b KQkq - 1 4|100000": "info depth 15 seldepth 23 multipv 1 score cp -13 nodes 82467 nps 644273 hashfull 30 time 128 pv d7d6 g1f3 f8g7 e1g1 c8f5 h2h3 d8d7 g1h2 h7h6 d2d3 g8f6 f1e1 e8g8",
   "r1bqkbnr/pp1ppppp/2n5/2p5/2P5/2N3P1/PP1PPP1P/R1BQKBNR b KQkq - 0 3|100000": "info depth 16 seldepth 26 multipv 1 score cp -12 nodes 100140 nps 695416 hashfull 34 time 144 pv g7g6 g1f3 f8g7 f1g2 d7d6 e1g1 e7e5 d2d3 g8e7 a1b1 h7h6 f3e1 e8g8 b2b3",
   "r1bqkbnr/pp1ppppp/2n5/2p5/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3|100000": "info depth 15 seldepth 24 multipv 1 score cp 26 nodes 69966 nps 550913 hashfull 23 time 127 pv g1f3 e7e5 g2g3 f8e7 f1g2 g8f6 c3d5 f6d5 c4d5",
+  "r1bqkbnr/ppp1pppp/2n5/3P4/3P4/8/PP2PPPP/RNBQKBNR b KQkq - 0 3|100000": "info depth 15 seldepth 25 multipv 1 score cp -47 nodes 86928 nps 560825 hashfull 26 time 155 pv d8d5 e2e3 e7e5 b1c3 f8b4 c1d2 b4c3 b2c3 g8f6 c3c4 d5d6 d4d5 c6e7 d1b3",
+  "r1bqkbnr/ppp1pppp/2n5/3P4/3P4/8/PP2PPPP/RNBQKBNR b KQkq - 0 3|500000": "info depth 21 seldepth 27 multipv 1 score cp -43 nodes 500520 nps 669144 hashfull 185 time 748 pv d8d5 e2e3 e7e5 b1c3 f8b4 c1d2 b4c3 b2c3 g8f6 c3c4 d5d6 d4d5 c6e7 a1b1 a7a5 g1f3 e8g8 d2c3 e7g6 f1e2 f8e8 e1g1",
+  "r1bqkbnr/ppp1pppp/8/3P4/3Q4/8/PP2PPPP/RNB1KBNR b KQkq - 0 4|100000": "info depth 16 seldepth 26 multipv 1 score cp -534 nodes 100145 nps 422552 hashfull 42 time 237 pv e7e6 b1c3 g8f6 e2e4 f8e7 g1f3 e8g8 e4e5 f6d5 c3d5 e6d5 f1e2 c7c5 d4d1 c8e6",
+  "r1bqkbnr/ppp1pppp/8/3P4/3n4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4|100000": "info depth 16 seldepth 26 multipv 1 score cp 544 nodes 100105 nps 467780 hashfull 43 time 214 pv d1d4 e7e6 e2e4 g8f6 b1c3 e6d5 e4e5 f6d7 d4d5 f8b4 c1d2 b4c3 d2c3",
+  "r1bqkbnr/ppp1pppp/8/3P4/3n4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4|500000": "info depth 19 seldepth 31 multipv 1 score cp 586 nodes 500357 nps 626229 hashfull 202 time 799 pv d1d4 e7e6 b1c3 d8f6 d4f6 g8f6 d5e6 c8e6 a2a3 f8c5 g1f3 e8c8 e2e3",
+  "r1bqkbnr/ppp2ppp/4p3/3P4/3Q4/8/PP2PPPP/RNB1KBNR w KQkq - 0 5|500000": "info depth 18 seldepth 33 multipv 1 score cp 556 nodes 500596 nps 604584 hashfull 212 time 828 pv b1c3 g8f6 e2e4 e6d5 e4e5 f6d7 d4d5 c7c6 d5d2 d7e5 d2d8 e8d8 f1e2 f8d6 h2h3 c8f5",
+  "rnbq1rk1/pp2ppbp/3p1np1/2p5/2P1P3/2N3P1/PP1PNPBP/R1BQK2R w KQ - 0 7|500000": "info depth 20 seldepth 32 multipv 1 score cp 5 nodes 500477 nps 413959 hashfull 187 time 1209 pv d2d4 c5d4 e2d4 d8a5 e1g1 a5c5 d1d3 f6g4 d4f3 b8c6 b2b3 c6e5 f3e5 g4e5 d3e3",
+  "rnbq1rk1/ppp1bpp1/5n1p/3p2B1/3P4/2NBP3/PP3PPP/R2QK1NR w KQ - 0 8|100000": "info depth 14 seldepth 17 multipv 1 score cp 40 nodes 57791 nps 713469 hashfull 21 time 81 pv g5h4 c7c6 g1f3 c8e6 e1g1 b8d7 h2h3 f8e8 h4g3 e7f8 d1c2 a8c8 a1d1",
+  "rnbq1rk1/ppp1bpp1/5n1p/3p4/3P3B/2NBP3/PP3PPP/R2QK1NR b KQ - 1 8|500000": "info depth 18 seldepth 32 multipv 1 score cp -24 nodes 389302 nps 614041 hashfull 140 time 634 pv c7c6 g1e2 f6e4 h4e7 d8e7 e1g1 b8d7 f1e1 f8e8 f2f3 e4c3 e2c3 d7b6 a2a4 c8e6 a4a5 b6c4 d3c4 d5c4 d1a4",
   "rnbq1rk1/ppp1bppp/5n2/3p2B1/3P4/2N1P3/PP3PPP/R2QKBNR w KQ - 1 7|100000": "info depth 16 seldepth 22 multipv 1 score cp 30 nodes 100104 nps 680979 hashfull 38 time 147 pv f1d3 c7c6 g1e2 h7h6 g5h4 f6h5 h4e7 d8e7 d1c2",
-  "rnbq1rk1/ppp1bppp/5n2/3p2B1/3P4/2NBP3/PP3PPP/R2QK1NR b KQ - 2 7|500000": "info depth 19 seldepth 33 multipv 1 score cp -28 nodes 455828 nps 588925 hashfull 167 time 774 pv c7c6 g1f3 h7h6 g5f4 f6h5 f4e5 b8d7 h2h3 d7e5 d4e5 g7g6 d1c2 h5g7 e1g1 d8b6 a1d1 c8e6 c3e2 e6d7 e2f4 a7a5 g1h1",
+  "rnbq1rk1/ppp1bppp/5n2/3p2B1/3P4/2NBP3/PP3PPP/R2QK1NR b KQ - 2 7|100000": "info depth 14 seldepth 22 multipv 1 score cp -30 nodes 88962 nps 649357 hashfull 34 time 137 pv c7c6 d1c2 h7h6 g5h4 f6h5 h4e7 d8e7 g1e2 f8e8 h2h3 b8d7 g2g4 h5f6 e1c1 b7b5 e2g3",
+  "rnbq1rk1/ppp1ppbp/3p1np1/8/2P1P3/2N3P1/PP1P1PBP/R1BQK1NR w KQ - 0 6|100000": "info depth 13 seldepth 18 multipv 1 score cp 33 nodes 20563 nps 428395 hashfull 5 time 48 pv d2d4 e7e5 g1e2 e5d4 e2d4 b8c6 d4e2 c6e5 b2b3 c8g4 h2h3 g4f3 e1g1 d8e8 c1e3 a8d8",
+  "rnbq1rk1/ppp1ppbp/3p1np1/8/2P1P3/2N3P1/PP1PNPBP/R1BQK2R b KQ - 1 6|100000": "info depth 17 seldepth 24 multipv 1 score cp -5 nodes 100076 nps 454890 hashfull 35 time 220 pv c7c5 d2d4 c5d4 e2d4 b8c6 d4e2 c8g4 e1g1 f6d7 f2f3 g4e6 b2b3 a7a6 a2a4 b7b5 a4b5 a6b5 a1a8 d8a8 c3b5 d7c5 c1e3",
+  "rnbq1rk1/ppp1ppbp/3p1np1/8/2P5/2N1P1P1/PP1P1PBP/R1BQK1NR w KQ - 1 6|100000": "info depth 14 seldepth 21 multipv 1 score cp 16 nodes 68340 nps 542380 hashfull 23 time 126 pv g1e2 c7c6 e1g1 d6d5 c4d5 c6d5 d2d4 b8c6 h2h3",
+  "rnbq1rk1/ppp1ppbp/3p1np1/8/2P5/2N1P1P1/PP1PNPBP/R1BQK2R b KQ - 2 6|500000": "info depth 19 seldepth 26 multipv 1 score cp -22 nodes 500207 nps 464013 hashfull 199 time 1078 pv e7e5 e1g1 a7a5 h2h3 c7c6 e3e4 c6c5 g1h2 f6e8 d2d3",
   "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 4 6|100000": "info depth 14 seldepth 23 multipv 1 score cp -47 nodes 85099 nps 586889 hashfull 34 time 145 pv e7e5 e1g1 c8g4 d4d5 f6d7 c1g5 f7f6 g5d2 a7a5 a2a3 g4f3 e2f3 f6f5",
   "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 3 6|100000": "info depth 15 seldepth 25 multipv 1 score cp 49 nodes 100039 nps 602644 hashfull 40 time 166 pv h2h3 b8a6 c1e3 c7c5 d4d5 e7e6 f1d3 e6d5 c4d5",
   "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 1 7|100000": "info depth 13 seldepth 24 multipv 1 score cp -59 nodes 88484 nps 713580 hashfull 32 time 124 pv e5d4 f3d4 b8c6 c1e3 c6d4 e3d4 d8e7 f2f3 g7h6 g1h1 c7c6",
   "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 7|100000": "info depth 13 seldepth 23 multipv 1 score cp 52 nodes 60354 nps 701790 hashfull 19 time 86 pv c1e3 e5d4 f3d4 b8c6 d1d2 c6d4 e3d4 c8e6",
-  "rnbq1rk1/ppppppbp/5np1/8/2P1P3/2N3P1/PP1P1PBP/R1BQK1NR b KQ - 0 5|500000": "info depth 20 seldepth 33 multipv 1 score cp -1 nodes 319991 nps 439548 hashfull 110 time 728 pv c7c5 g1e2 b8c6 e1g1 d7d6 d2d4 c5d4 e2d4 f6e4 d4c6 e4c3 c6e7 d8e7 b2c3 e7c7 c1f4 c7c4 d1d6 c8e6 d6e7 c4c3 a1c1",
+  "rnbq1rk1/ppppppbp/5np1/8/2P1P3/2N3P1/PP1P1PBP/R1BQK1NR b KQ - 0 5|100000": "info depth 16 seldepth 22 multipv 1 score cp 2 nodes 67394 nps 506721 hashfull 19 time 133 pv c7c5 g1e2 d7d6 h2h3 b8c6 d2d3 a7a6 c1e3 a8b8 e1g1",
   "rnbq1rk1/ppppppbp/5np1/8/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQ - 4 5|100000": "info depth 14 seldepth 21 multipv 1 score cp 41 nodes 80255 nps 455994 hashfull 35 time 176 pv d2d4 b8c6 e2e3 d7d6 g1e2 e7e5 d4d5 c6e7 e3e4 c8d7 e1g1 a7a5 h2h3 f6e8 c1e3 a5a4",
+  "rnbqk1nr/ppp1ppbp/3p2p1/8/2P5/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 4|100000": "info depth 14 seldepth 28 multipv 1 score cp 47 nodes 78534 nps 509961 hashfull 28 time 154 pv d2d4 g8f6 f1g2 e8g8 g1f3 c7c5 e1g1 f6d7 d4d5 d7b6 d1d3 b8a6 e2e4 a6b4 d3e2 c8g4 h2h3",
+  "rnbqk1nr/ppp1ppbp/3p2p1/8/2P5/2N3P1/PP1PPPBP/R1BQK1NR b KQkq - 1 4|100000": "info depth 12 seldepth 20 multipv 1 score cp -16 nodes 47462 nps 533280 hashfull 18 time 89 pv c7c5 g1f3 b8c6 e1g1 e7e5 a1b1 h7h6 f3e1 g8e7 e1c2",
   "rnbqk1nr/pppp1ppp/8/2b1p3/2P1P3/2N5/PP1P1PPP/R1BQKBNR b KQkq - 2 3|500000": "info depth 19 seldepth 29 multipv 1 score cp 42 nodes 500638 nps 525328 hashfull 185 time 953 pv d7d6 a2a3 a7a5 g1e2 b8c6 d2d3 g8e7 h2h3 f7f5 g2g3 e8g8 f1g2 f5f4 g3f4 e7g6 f4f5 g6h4 e1g1 g7g6 c1h6 g6f5 h6f8 f5f4 f8h6 f4f3 g2f3 h4f3 g1g2",
   "rnbqk1nr/pppp1ppp/8/2b1p3/2P1P3/8/PP1P1PPP/RNBQKBNR w KQkq - 1 3|100000": "info depth 13 seldepth 24 multipv 1 score cp -47 nodes 74333 nps 624647 hashfull 24 time 119 pv d2d3 b8c6 g1f3 d7d6 b1c3 g8e7 c1e3 e8g8",
-  "rnbqk1nr/ppppppbp/6p1/8/2P5/2N3P1/PP1PPP1P/R1BQKBNR b KQkq - 0 3|500000": "info depth 21 seldepth 30 multipv 1 score cp -13 nodes 500226 nps 437260 hashfull 197 time 1144 pv c7c5 f1g2 b8c6 e2e3 e7e6 g1e2 g8e7 b2b3 d7d5 c1a3 d5d4 e3d4 c5d4 c3e4 d4d3",
+  "rnbqk1nr/pppp1ppp/8/2b1p3/2P5/6P1/PP1PPPBP/RNBQK1NR b KQkq - 2 3|100000": "info depth 14 seldepth 20 multipv 1 score cp -18 nodes 75109 nps 389165 hashfull 25 time 193 pv g8f6 g1f3 e5e4 f3g5 c5f2 e1f2 f6g4 f2e1 d8g5 b1c3 g5c5 c3e4 c5c4 d2d3",
+  "rnbqk1nr/pppp1ppp/8/2b1p3/2P5/6P1/PP1PPPBP/RNBQK1NR b KQkq - 2 3|500000": "info depth 18 seldepth 31 multipv 1 score cp -26 nodes 491469 nps 430735 hashfull 197 time 1141 pv g8f6 g1f3 e5e4 f3g5 c5f2 e1f2 f6g4 f2e1 d8g5 g2e4 g4h2 d1b3 g5e5 e4d5 h2g4 b3f3 g4f6 b1c3",
+  "rnbqk1nr/pppp1ppp/8/4p3/2P5/6P1/PP1PPKBP/RNBQ2NR b kq - 0 4|100000": "info depth 16 seldepth 21 multipv 1 score cp -474 nodes 100015 nps 418472 hashfull 38 time 239 pv d7d5 c4d5 g8f6 f2e1 c7c6 d5d6 e8g8 b1c3 d8d6 d2d3 b8a6 g1f3 h7h6 a2a3",
+  "rnbqk1nr/pppp1ppp/8/4p3/2P5/6P1/PP1PPbBP/RNBQK1NR w KQkq - 0 4|100000": "info depth 16 seldepth 26 multipv 1 score cp 466 nodes 100040 nps 411687 hashfull 46 time 243 pv e1f2 g8f6 f2e1 e8g8 b1c3 d7d6 d2d3 h7h6 g1f3 c7c6 e2e4 b8a6 d1e2 d6d5 e4d5 c6d5 c4d5 a6b4 a2a3 b4d5 c3d5",
+  "rnbqk1nr/pppp1ppp/8/4p3/2P5/6P1/PP1PPbBP/RNBQK1NR w KQkq - 0 4|500000": "info depth 19 seldepth 42 multipv 1 score cp 446 nodes 500424 nps 387625 hashfull 212 time 1291 pv e1f2 g8f6 f2e1 h7h6 g1h3 e8g8 h3f2 c7c6 d2d4 e5d4 d1d4 f8e8 c1f4 d7d5 b1c3 c8e6 c4d5 f6d5 c3d5",
+  "rnbqk1nr/ppppppbp/6p1/8/2P5/2N3P1/PP1PPP1P/R1BQKBNR b KQkq - 0 3|100000": "info depth 14 seldepth 22 multipv 1 score cp -17 nodes 83292 nps 570493 hashfull 33 time 146 pv c7c5 g1f3 b8c6 f1g2 d7d6 d2d3 h7h5 a1b1 c8d7 e1g1 d8c8 c1d2",
   "rnbqk1nr/ppppppbp/6p1/8/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3|100000": "info depth 14 seldepth 21 multipv 1 score cp 64 nodes 65606 nps 379225 hashfull 25 time 173 pv d2d4 d7d6 e2e4 e7e5 d4e5 g7e5 d1c2 g8f6",
   "rnbqk2r/ppp1bppp/5n2/3p2B1/3P4/2N1P3/PP3PPP/R2QKBNR b KQkq - 0 6|100000": "info depth 13 seldepth 16 multipv 1 score cp -36 nodes 63775 nps 716573 hashfull 26 time 89 pv h7h6 g5h4 c7c6 d1c2 e8g8 f1d3 c6c5 d4c5 d5d4 e3d4 d8d4 g1f3 d4c5",
   "rnbqk2r/ppp1bppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 3 6|100000": "info depth 16 seldepth 21 multipv 1 score cp 35 nodes 100021 nps 666806 hashfull 39 time 150 pv e2e3 h7h6 g5h4 c8g4 d1c2 e8g8 h2h3 g4e6 g1f3 b8d7 f1d3 c7c5 e1g1 c5c4 d3f5 e6f5 c2f5 f8e8",
+  "rnbqk2r/ppp1ppbp/3p1np1/8/2P5/2N1P1P1/PP1P1PBP/R1BQK1NR b KQkq - 0 5|100000": "info depth 15 seldepth 19 multipv 1 score cp -15 nodes 85654 nps 483920 hashfull 28 time 177 pv e7e5 g1e2 c7c6 e1g1 c8e6 b2b3 e8g8 c1a3 f8e8",
+  "rnbqk2r/ppp1ppbp/3p1np1/8/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 5|100000": "info depth 16 seldepth 19 multipv 1 score cp 49 nodes 100099 nps 490681 hashfull 33 time 204 pv d2d4 e8g8 g1f3 b8c6 e1g1 e7e5 d4d5 c6b8 e2e4 a7a5 a2a3 b8d7 c1e3 f6g4",
   "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 2 5|100000": "info depth 15 seldepth 20 multipv 1 score cp -50 nodes 100122 nps 650142 hashfull 45 time 154 pv e8g8 h2h3 e7e5 d4d5 b8a6 c1e3 f6h5 a2a3 d8e8 b2b4",
   "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 1 5|100000": "info depth 13 seldepth 19 multipv 1 score cp 55 nodes 61480 nps 654042 hashfull 20 time 94 pv f1e2 e8g8 h2h4 h7h5 g1f3 e7e5 d4d5 a7a5 f3g5 b8a6 a2a3 c8d7 e1g1",
+  "rnbqk2r/pppp1ppp/5n2/4p3/2P5/6P1/PP1PPKBP/RNBQ2NR w kq - 1 5|500000": "info depth 18 seldepth 31 multipv 1 score cp 476 nodes 500356 nps 387272 hashfull 226 time 1292 pv b1c3 e8g8 f2e1 h7h6 g1h3 d7d5 c4d5 f6d5 h3f2 c8e6 b2b3 c7c5 c1b2 b8c6 e2e3 d5b4 a1c1 f7f5 a2a3 b4d3 f2d3 d8d3",
   "rnbqk2r/ppppppbp/5np1/8/2P5/2N3P1/PP1PPPBP/R1BQK1NR b KQkq - 3 4|100000": "info depth 15 seldepth 24 multipv 1 score cp -24 nodes 100052 nps 456858 hashfull 38 time 219 pv c7c5 e2e3 b8c6 d2d4 d7d6 h2h3 c8f5 g1e2 h7h5 e1g1 h5h4",
   "rnbqk2r/ppppppbp/5np1/8/2P5/6P1/PP1PPPBP/RNBQK1NR w KQkq - 2 4|100000": "info depth 13 seldepth 22 multipv 1 score cp 40 nodes 52027 nps 477311 hashfull 17 time 109 pv d2d4 c7c5 d4d5 d7d6 g1f3 b8d7 e1g1",
-  "rnbqkb1r/pp2pppp/5n2/3p4/3P4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 2 5|100000": "info depth 15 seldepth 18 multipv 1 score cp -9 nodes 69590 nps 490070 hashfull 23 time 142 pv b8c6 c1f4 d8b6 c3a4 b6a5 f4d2 a5d8 e2e3 e7e6 f1b5",
+  "rnbqkb1r/pp2pppp/5n2/3p4/3P1B2/2N5/PP2PPPP/R2QKBNR b KQkq - 2 5|100000": "info depth 16 seldepth 22 multipv 1 score cp -33 nodes 79175 nps 527833 hashfull 27 time 150 pv e7e6 e2e3 f8d6 f4g5 h7h6 g5h4 d8b6 f1d3 b6b2 g1e2 b2b6 a1b1 b6d8 e3e4 d5e4 c3e4",
   "rnbqkb1r/pp2pppp/5n2/3p4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5|100000": "info depth 16 seldepth 24 multipv 1 score cp 25 nodes 100099 nps 503010 hashfull 36 time 199 pv c1f4 e7e6 a1c1 h7h6 e2e3 f8d6 f4d6 d8d6 f1d3 e8g8",
   "rnbqkb1r/ppp1pp1p/3p1np1/8/2P1P3/2N5/PP1P1PPP/R1BQKBNR w KQkq - 0 4|100000": "info depth 17 seldepth 24 multipv 1 score cp 54 nodes 100049 nps 694784 hashfull 33 time 144 pv d2d4 f8g7 f1e2 e7e5 d4e5 d6e5 d1d8 e8d8 g1f3 d8e8 e1g1 c8e6 c1e3 b8c6",
   "rnbqkb1r/ppp1pp1p/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 4|100000": "info depth 14 seldepth 22 multipv 1 score cp -48 nodes 74926 nps 700242 hashfull 27 time 107 pv f8g7 g1f3 e8g8 f1e2 e7e5 e1g1 e5d4 f3d4 b8c6 c1e3 c6d4 e3d4 d8e7 f2f3 b7b6 d1d2",
+  "rnbqkb1r/ppp1pppp/5n2/4P3/2pP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4|100000": "info depth 15 seldepth 25 multipv 1 score cp -57 nodes 69702 nps 566682 hashfull 24 time 123 pv f6d5 f1c4 e7e6 g1f3 c7c5 e1g1 b8c6 b1c3 c5d4 c4d5 d4c3 d5c6 b7c6",
+  "rnbqkb1r/ppp1pppp/5n2/4P3/2pP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4|500000": "info depth 21 seldepth 27 multipv 1 score cp -52 nodes 500114 nps 609895 hashfull 183 time 820 pv f6d5 f1c4 d5b6 c4d3 b8c6 g1e2 c8g4 f2f3 g4e6 b1c3 e6c4 d3c4 b6c4 c1g5 h7h6 d1b3 c4e5",
+  "rnbqkb1r/ppp1pppp/8/2P1P3/2p5/5P2/PP4PP/RNBQKBNR b KQkq - 0 6|500000": "info depth 18 seldepth 35 multipv 1 score cp -375 nodes 500459 nps 600791 hashfull 201 time 833 pv d8d1 e1d1 b8c6 b1a3 c8f5 d1e1 c6e5 a3c4 e5c6 c1e3 e7e5 a1c1 e8c8 g1e2 f5e6",
+  "rnbqkb1r/ppp1pppp/8/2n1P3/2pP4/5P2/PP4PP/RNBQKBNR w KQkq - 1 6|100000": "info depth 16 seldepth 26 multipv 1 score cp 395 nodes 100012 nps 578104 hashfull 40 time 173 pv d4c5 d8d1 e1d1 c8f5 d1e1 b8d7 b1d2 c4c3 b2c3 d7e5",
+  "rnbqkb1r/ppp1pppp/8/3n4/3PP3/8/PP3PPP/RNBQKBNR b KQkq - 0 4|100000": "info depth 15 seldepth 23 multipv 1 score cp -62 nodes 76157 nps 725304 hashfull 22 time 105 pv d5f6 f1d3 c7c5 d4d5 e7e6 b1c3 e6d5 e4d5 f8e7",
+  "rnbqkb1r/ppp1pppp/8/3n4/3PP3/8/PP3PPP/RNBQKBNR b KQkq - 0 4|500000": "info depth 19 seldepth 31 multipv 1 score cp -68 nodes 500212 nps 697645 hashfull 184 time 717 pv d5b6 g1f3 c8g4 f1e2 g4f3 e2f3 e7e5 d4d5 b8d7 e1g1 f8c5 d1c2 a7a5 b1c3 e8g8 f1d1 d8e7 f3g4 a5a4",
+  "rnbqkb1r/ppp1pppp/8/4P3/2pPn3/5P2/PP4PP/RNBQKBNR b KQkq - 0 5|100000": "info depth 16 seldepth 25 multipv 1 score cp -378 nodes 100109 nps 559268 hashfull 39 time 179 pv e4c5 d4c5 d8d1 e1d1 b8c6 b1a3 c8f5 d1e1 e7e6 c1e3 e8c8 e1f2 f8e7 a3c4",
+  "rnbqkb1r/ppp1pppp/8/4P3/2pPn3/8/PP3PPP/RNBQKBNR w KQkq - 1 5|100000": "info depth 16 seldepth 33 multipv 1 score cp 345 nodes 100000 nps 625000 hashfull 42 time 160 pv f2f3 e4c5 d4c5 d8d1 e1d1 b8c6 b1a3 c6e5 a3c4 e5c6 a2a3 c8e6 c1d2 e8c8",
+  "rnbqkb1r/ppp1pppp/8/4P3/2pPn3/8/PP3PPP/RNBQKBNR w KQkq - 1 5|500000": "info depth 18 seldepth 37 multipv 1 score cp 352 nodes 500223 nps 560160 hashfull 203 time 893 pv f2f3 e4c5 d4c5 d8d1 e1d1 b8c6 f1c4 c6e5 c4e2 e5c6 d1e1 e7e5 c1e3 c8e6 g1h3 e6h3 g2h3",
+  "rnbqkb1r/ppp1pppp/8/8/1n1PP3/8/PP3PPP/RNBQKBNR w KQkq - 1 5|100000": "info depth 15 seldepth 28 multipv 1 score cp 441 nodes 100034 nps 617493 hashfull 40 time 162 pv d1a4 d8d7 a4b4 b8c6 b4b3 c6d4 b3d1 d7c6 b1c3 e7e5 f1d3 c8e6 c1e3",
+  "rnbqkb1r/ppp1pppp/8/8/1n1PP3/8/PP3PPP/RNBQKBNR w KQkq - 1 5|500000": "info depth 17 seldepth 32 multipv 1 score cp 446 nodes 500458 nps 632690 hashfull 208 time 791 pv d1a4 b8c6 d4d5 e7e5 d5c6 b7b5 f1b5 a8b8 b5e2 d8h4 b1c3 f8c5 g2g3 h4d8 c1d2",
+  "rnbqkb1r/ppp1pppp/8/8/Qn1PP3/8/PP3PPP/RNB1KBNR b KQkq - 2 5|100000": "info depth 15 seldepth 28 multipv 1 score cp -445 nodes 100068 nps 549824 hashfull 40 time 182 pv c8d7 a4b4 e7e5 b4b3 b8c6 d4d5 c6d4 b3d1 d8h4 b1c3 d7g4 d1d3 f8c5 c1e3 f7f5 g1f3 g4f3 g2f3 d4f3 e1d1 c5e3 d3e3",
+  "rnbqkb1r/ppp2ppp/1n6/4p3/8/2N2NP1/PP1PPPBP/R1BQK2R b KQkq - 3 6|100000": "info depth 18 seldepth 18 multipv 1 score cp -13 nodes 100083 nps 367952 hashfull 34 time 272 pv b8c6 d2d3 f8e7 c1e3 e8g8 e1g1 c8e6 d3d4 e5d4 f3d4 c6d4 e3d4 c7c6 c3e4 d8d7 e4c5",
+  "rnbqkb1r/ppp2ppp/1n6/4p3/8/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 6|100000": "info depth 14 seldepth 17 multipv 1 score cp 17 nodes 52565 nps 500619 hashfull 21 time 105 pv g1f3 b8c6 d2d3 f8e7 c1e3 c8e6 d3d4 e5d4 f3d4 c6d4 d1d4 d8d4 e3d4",
   "rnbqkb1r/ppp2ppp/5n2/3Pp3/8/2N3P1/PP1PPP1P/R1BQKBNR b KQkq - 0 4|100000": "info depth 13 seldepth 21 multipv 1 score cp -13 nodes 42014 nps 488534 hashfull 15 time 86 pv f6d5 f1g2 d5b6 d2d3 f8e7 c1e3 e8g8 a2a4 a7a5 e3b6 c7b6",
   "rnbqkb1r/ppp2ppp/5n2/3Pp3/8/6P1/PP1PPPBP/RNBQK1NR b KQkq - 0 4|100000": "info depth 15 seldepth 19 multipv 1 score cp -20 nodes 70300 nps 453548 hashfull 23 time 155 pv f6d5 b1c3 d5b6 g1f3 b8c6 d2d3 f8e7 e1g1 e8g8 a2a3 a7a5 c1e3 c8e6 d3d4 e5d4 f3d4 c6d4",
   "rnbqkb1r/ppp2ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR b KQkq - 2 5|100000": "info depth 13 seldepth 20 multipv 1 score cp -29 nodes 58059 nps 725737 hashfull 21 time 80 pv f8e7 e2e3 h7h6 g5h4 c8f5 h4f6 e7f6 d1f3 f5e6 g1e2 c7c6 e2f4 b8d7 f4e6 f7e6",
@@ -937,7 +1542,8 @@
   "rnbqkb1r/ppp2ppp/5n2/3pp3/2P5/6P1/PP1PPPBP/RNBQK1NR w KQkq - 0 4|100000": "info depth 17 seldepth 26 multipv 1 score cp 9 nodes 100043 nps 398577 hashfull 38 time 251 pv c4d5 f6d5 g1f3 b8c6 e1g1 d5b6 b2b3 c8e6 c1b2 f7f6 d2d4 e5e4 f3e1 f6f5 f2f3 b6d5 e1c2 e4f3 g2f3",
   "rnbqkb1r/ppp2ppp/8/3np3/8/2N2NP1/PP1PPP1P/R1BQKB1R b KQkq - 1 5|500000": "info depth 20 seldepth 28 multipv 1 score cp -14 nodes 461183 nps 391164 hashfull 170 time 1179 pv b8c6 f1g2 d5b6 d2d3 f8e7 e1g1 c8e6 c1e3 e8g8 a2a3 h7h6 a1c1 f8e8 f1e1 d8d7 b2b4 a7a6 c3e4 b6d5 e3c5",
   "rnbqkb1r/ppp2ppp/8/3np3/8/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 5|100000": "info depth 17 seldepth 21 multipv 1 score cp 11 nodes 100020 nps 460921 hashfull 36 time 217 pv f1g2 d5b6 g1f3 b8c6 e1g1 f8e7 a2a4 a7a5 d2d4 e5d4 c3b5 e8g8 f3d4 c6d4 d1d4 d8d4",
-  "rnbqkb1r/ppp2ppp/8/3np3/8/6P1/PP1PPPBP/RNBQK1NR w KQkq - 0 5|500000": "info depth 18 seldepth 33 multipv 1 score cp 20 nodes 437644 nps 419601 hashfull 155 time 1043 pv g1f3 b8c6 e1g1 d5b6 b2b3 c8g4 d1c2 g4f3 g2f3 c6d4 c2e4 d4f3 e4f3",
+  "rnbqkb1r/ppp2ppp/8/3np3/8/2N3P1/PP1PPPBP/R1BQK1NR b KQkq - 1 5|100000": "info depth 14 seldepth 21 multipv 1 score cp -18 nodes 95245 nps 453547 hashfull 31 time 210 pv d5f6 d2d3 h7h6 g1f3 b8c6 a2a3 a7a5 c1e3 f8e7 d3d4 e5d4 f3d4 c6d4 e3d4",
+  "rnbqkb1r/ppp2ppp/8/3np3/8/6P1/PP1PPPBP/RNBQK1NR w KQkq - 0 5|100000": "info depth 14 seldepth 28 multipv 1 score cp 19 nodes 88365 nps 368187 hashfull 31 time 240 pv g1f3 b8c6 e1g1 f8e7 d2d4 e5e4 f3e5 f7f5 e5c6 b7c6 d1c2 d8d6 b1c3 e8g8 c3d5 c6d5 c1f4",
   "rnbqkb1r/pppp1ppp/5n2/4p3/2P5/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 2 3|500000": "info depth 20 seldepth 29 multipv 1 score cp -1 nodes 265241 nps 428499 hashfull 101 time 619 pv d7d5 d2d4 e5d4 e3d4 f8b4 f1d3 e8g8 g1e2 d5c4 d3c4 h7h6 e1g1 b8c6 h2h3 a7a6 a2a3 b4d6 f1e1 c6e7 c1f4",
   "rnbqkb1r/pppp1ppp/5n2/4p3/2P5/2N2N2/PP1PPPPP/R1BQKB1R b KQkq - 3 3|100000": "info depth 15 seldepth 29 multipv 1 score cp -10 nodes 89678 nps 567582 hashfull 31 time 158 pv b8c6 e2e4 f8b4 d2d3 d7d6 a2a3 b4c5 b2b4 c5b6 c3a4 b6d4 f3d4 c6d4 f1e2 a7a5",
   "rnbqkb1r/pppp1ppp/5n2/4p3/2P5/2N3P1/PP1PPP1P/R1BQKBNR b KQkq - 0 3|100000": "info depth 16 seldepth 23 multipv 1 score cp -11 nodes 100126 nps 481375 hashfull 31 time 208 pv d7d5 c4d5 f6d5 f1g2 c8e6 g1f3 b8c6 e1g1 d5b6 d2d3 f8e7 c1e3 e8g8 d3d4 e5d4 e3d4 f8e8",

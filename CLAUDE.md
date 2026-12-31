@@ -115,7 +115,8 @@ node scripts/count-openings.mjs 2026-11 2000 counts.json
 node scripts/pick-openings.mjs counts.json chess-openings
 ```
 
-- Main lines: what players rated 2000+ on Lichess play most, at most 8, each in at least 3% of games.
+- Main lines: what players rated 2000+ on Lichess play most, at most 8, each in at least 3% of games. A line
+  in which your own side plays a move that costs 10+ chances is left out.
 - Less common lines: other moves for the side that plays the opening, from players under 1400. Stockfish must agree with them.
 - Off script (`off`): moves of the other side that leave a main line, played by at least 5% at some level. At most 18, folded
   under the line they leave. Most are fine, so never call one a mistake unless Stockfish does. Their searches are in

@@ -37,7 +37,10 @@ function positionAt(fen) {
 const chess = new Chess()
 function walk(moves) {
   const position = positionAt(chess.fen())
-  for (const [san, [, strong, next]] of Object.entries(moves)) {
+  for (const [san, counts] of Object.entries(moves)) {
+    // The groups that count-openings.mjs lists, beginners and strong players first, and then the next moves.
+    const strong = counts[1]
+    const next = counts.at(-1)
     position.strong += strong
     if (strong < FOLLOW) continue
     chess.move(san)

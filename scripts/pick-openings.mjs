@@ -61,7 +61,9 @@ const { OPENINGS } = await load('/src/openings/catalog.ts')
 const { Engine, searchKey } = await load('/src/engine/engine.ts')
 const { ENGINE_VERSION } = await load('/src/engine/store.ts')
 const { evaluate, chanceFor } = await load('/src/review/analyze.ts')
-const { BIG_DROP, GOOD_TRY, LINE_NODES, QUICK_NODES } = await load('/src/review/thresholds.ts')
+const { BIG_DROP, GOOD_TRY, LINE_NODES, POSSIBLE_DROP, QUICK_NODES } = await load(
+  '/src/review/thresholds.ts',
+)
 const { openLine } = await load('/src/openings/lines.ts')
 
 // --- Stockfish -------------------------------------------------------------
@@ -301,6 +303,18 @@ function mainLines(opening) {
   })
 }
 
+/** Strong players also play gambits that Stockfish doesn't like. Those are not for learning an opening. */
+async function isSound(opening, { moves }) {
+  const path = moves.split(' ')
+  const own = path.flatMap((_, index) =>
+    index >= opening.moves.split(' ').length && index % 2 === turnOf(opening.side) ? [index] : [],
+  )
+  const drops = await Promise.all(
+    own.map((index) => dropOf(play(path.slice(0, index)), path[index], LINE_NODES)),
+  )
+  return drops.every(({ drop }) => drop < POSSIBLE_DROP)
+}
+
 // --- Less common lines: what else you can play yourself ----------------------
 
 async function otherLines(opening, main) {
@@ -505,7 +519,12 @@ const round = (part) => Math.round(part * 1000) / 1000
 
 mkdirSync(join(root, 'src/openings/data/off'), { recursive: true })
 async function pick(opening) {
-  const main = mainLines(opening)
+  const all = mainLines(opening)
+  const sound = await Promise.all(all.map((line) => isSound(opening, line)))
+  const main = all.filter((_, index) => sound[index])
+  for (const { moves } of all.filter((_, index) => !sound[index])) {
+    console.log(`   left out, too weak: ${moves}`)
+  }
   const found = [...(await otherLines(opening, main)), ...(await traps(opening))]
   const off = offScript(opening, main, found).map((data) => ({
     ...data,
