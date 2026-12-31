@@ -140,3 +140,49 @@ it('practices a trap from the opening page, then a mix', async () => {
   await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
   expect(card()).toHaveTextContent('1. e4 e5 2. Nf3 Nc6 3. Bc4')
 }, 40_000)
+
+it('lets you play another move for the other side, and returns to the line', async () => {
+  const user = openAt('/openings/caro-kann-defence/practice')
+  await says(/What do you play|first move/)
+  const before = card().textContent
+  await user.click(screen.getByRole('button', { name: /^What if White plays something else/ }))
+  await says('Make a move for White.')
+  await says('The line goes 1. e4.')
+
+  // The move of the line itself doesn't count.
+  await move(user, 'e2', 'e4')
+  await says('1. e4 is the move of the line. Try another one.')
+  await move(user, 'a2', 'a3')
+  await says('White played 1. a3. What do you play?')
+  expect(card()).toHaveTextContent('Instead of 1. e4.')
+  expect(card()).not.toHaveTextContent('mistake')
+
+  // Any move as good as the best one is right. The stand-in calls them all equal.
+  for (let asked = 0; asked < 3 && !card().textContent!.includes('How it ends'); asked++) {
+    await user.click(screen.getByRole('button', { name: 'Hint' }))
+    await user.click(screen.getByRole('button', { name: 'Show the move' }))
+    await waitFor(() => expect(card()).toHaveTextContent(/What do you play|How it ends/), {
+      timeout: 8000,
+    })
+  }
+  await says('Was 1. a3 a good move?')
+  await says(/1\. a3 is .* so there was nothing to punish/)
+  expect(card()).not.toHaveTextContent('Practiced')
+
+  await user.click(screen.getByRole('button', { name: 'Back to the line' }))
+  expect(card().textContent).toBe(before)
+  expect(localStorage.getItem('chess-explainer.practiced')).toBeNull()
+}, 40_000)
+
+it('offers the same for a line on the opening page', async () => {
+  const user = openAt('/openings/caro-kann-defence')
+  const lines = (await screen.findByRole('heading', { name: 'Main lines' })).parentElement!
+  const line = within(lines).getAllByRole('button')[0]!
+  await waitFor(() => expect(line).toBeEnabled(), { timeout: 8000 })
+  await user.click(line)
+  await user.keyboard('{End}')
+  await user.click(screen.getByRole('button', { name: /^What if White plays something else/ }))
+  await says('Make a move for White.')
+  await user.click(screen.getByRole('button', { name: /← Back/ }))
+  expect(screen.getByRole('region', { name: line.childNodes[0]!.textContent! })).toBeVisible()
+}, 20_000)

@@ -15,6 +15,8 @@ export interface Attempt {
 export interface Verdict {
   kind: 'best' | 'good' | 'weaker' | 'bad'
   text: string
+  /** The scores of this move and the best one, when they are not the same. */
+  scores: string | null
   /** Stockfish's choice, when it was another move. */
   better: Move | null
 }
@@ -67,13 +69,14 @@ export function goOn(
 }
 
 function compare(move: Move, before: Evaluation, after: Evaluation): Verdict {
-  if (after.over === 'checkmate') return { kind: 'best', text: "That's checkmate!", better: null }
+  if (after.over === 'checkmate')
+    return { kind: 'best', text: "That's checkmate!", scores: null, better: null }
   if (before.over !== null) {
-    return { kind: 'good', text: 'The game was already a draw here.', better: null }
+    return { kind: 'good', text: 'The game was already a draw here.', scores: null, better: null }
   }
   const best = before.line.moves[0]
   if (toUci(best) === toUci(move)) {
-    return { kind: 'best', text: "This is Stockfish's best move.", better: null }
+    return { kind: 'best', text: "This is Stockfish's best move.", scores: null, better: null }
   }
   const drop = chanceFor(before, move.color) - chanceFor(after, move.color)
   const scores = `${best.san} scores ${describeEvaluation(before)}, and ${move.san} scores ${describeEvaluation(after)}.`
@@ -81,6 +84,7 @@ function compare(move: Move, before: Evaluation, after: Evaluation): Verdict {
     return {
       kind: 'good',
       text: `About as good as the best move. ${scores}`,
+      scores,
       better: best,
     }
   }
@@ -88,8 +92,9 @@ function compare(move: Move, before: Evaluation, after: Evaluation): Verdict {
     return {
       kind: 'weaker',
       text: `Playable, but there was something better. ${scores}`,
+      scores,
       better: best,
     }
   }
-  return { kind: 'bad', text: `This gives a lot away. ${scores}`, better: best }
+  return { kind: 'bad', text: `This gives a lot away. ${scores}`, scores, better: best }
 }

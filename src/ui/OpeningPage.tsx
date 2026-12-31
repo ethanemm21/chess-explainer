@@ -4,6 +4,7 @@ import { sideName } from '../chess/words'
 import { EngineError, type Engine } from '../engine/engine'
 import type { Opening } from '../openings/catalog'
 import type { LineData } from '../openings/data'
+import type { Crossroads } from '../openings/deviation'
 import { openLine, replay } from '../openings/lines'
 import { loadOpening } from '../openings/load'
 import { linesToPractice, makeDrill } from '../openings/practice'
@@ -20,6 +21,7 @@ import type { Route } from './routes'
 import { Story } from './Story'
 import { useExplorer } from './useExplorer'
 import { rememberedUsername } from './username'
+import { WhatIf } from './WhatIf'
 
 interface Props {
   opening: Opening
@@ -32,13 +34,15 @@ interface Props {
 }
 
 export function OpeningPage({ opening, practicing, engine, onNavigate, game }: Props) {
+  /** Where someone wants to play something else for the other side. */
+  const [asking, setAsking] = useState<Crossroads | null>(null)
   const start = useMemo(() => loadGame(opening.moves), [opening])
   const explorer = useExplorer({
     game: start,
     engine,
     side: opening.side,
     startPly: start.moves.length,
-    active: !practicing,
+    active: !practicing && !asking,
   })
   const [lines, setLines] = useState<LineData[] | null>(null)
   const [ready, setReady] = useState<ReadonlyMap<LineData, Line>>(new Map())
@@ -139,7 +143,16 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
           onNavigate={onNavigate}
         />
       )}
-      <article className="opening-page" hidden={practicing}>
+      {asking && !practicing && (
+        <WhatIf
+          name={opening.name}
+          side={opening.side}
+          crossroads={asking}
+          engine={engine}
+          onLeave={() => setAsking(null)}
+        />
+      )}
+      <article className="opening-page" hidden={practicing || asking !== null}>
         <nav className="crumbs" aria-label="Back">
           {game && (
             <Link to={game} onNavigate={onNavigate}>
@@ -185,6 +198,7 @@ export function OpeningPage({ opening, practicing, engine, onNavigate, game }: P
               explorer={explorer}
               origin="opening"
               onPractice={shown && (() => practice(shown))}
+              onWhatIf={setAsking}
             />
             <section className="card about">
               <h3>Your plan</h3>

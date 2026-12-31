@@ -3,16 +3,8 @@ import { expect, it } from 'vitest'
 import type { GameSummary } from '../src/chesscom/games'
 import { advance, feedbackOn, startRound, turnOf } from '../src/openings/practice'
 import { loadBook } from '../src/openings/book'
-import {
-  betterMoves,
-  drillAfter,
-  drillFor,
-  groupFinds,
-  lookBack,
-  readGame,
-  searchGame,
-  type BetterMove,
-} from '../src/practice/ownGames'
+import { betterMoves, drillAfter, type BetterMove } from '../src/openings/exercise'
+import { drillFor, groupFinds, lookBack, readGame, searchGame } from '../src/practice/ownGames'
 import { attempt, judge } from '../src/review/tryMove'
 import { exampleGame } from './fixtures'
 import { startNodeEngine } from './nodeEngine'

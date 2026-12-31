@@ -11,13 +11,15 @@ const TRAP_QUESTIONS = 3
 
 /**
  * A line to play from memory: a main line, or the punishment of a mistake by the other side.
- * Or a position from the visitor's own games, where any good move is right.
+ * Or a position from the visitor's own games, or after an unusual move, where any good move is right.
  */
 export interface Drill {
   /** The exact moves, so a line that changes counts as a new one. */
   id: string
-  kind: 'main' | 'trap' | 'own'
+  kind: 'main' | 'trap' | 'own' | 'what-if'
   line: Line
+  /** The line has only one possible answer so far. What follows is worked out after the visitor's move. */
+  unfinished?: boolean
   /** The side the visitor plays. */
   side: Color
   /** Where it starts when practiced by itself: the first move, or the mistake. */
@@ -170,6 +172,12 @@ export function feedbackOn(move: Move, { verdict, after }: Judgement): Feedback 
     text: `${move.san} is a good move too, but this line goes another way. Try again.`,
   }
 }
+
+/** Any move as good as Stockfish's best is right, not only the one in the line. */
+export const takesAnyGoodMove = ({ kind }: Drill) => kind === 'own' || kind === 'what-if'
+
+/** The first move the visitor has to find. */
+export const firstQuestion = ({ asks }: Drill) => Math.min(...asks)
 
 export const otherSide = ({ side }: Drill) => opposite(side)
 

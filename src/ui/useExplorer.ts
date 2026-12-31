@@ -199,6 +199,7 @@ export function useExplorer(options: Options) {
 
   return {
     engine,
+    side,
     game,
     ply,
     goToPly,

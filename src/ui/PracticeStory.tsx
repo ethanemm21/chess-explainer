@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 import { moveName } from '../chess/game'
 import { describeLead, PIECE_NAMES, sideName } from '../chess/words'
-import { isPunishing, isSettled, otherSide } from '../openings/practice'
+import {
+  firstQuestion,
+  isPunishing,
+  isSettled,
+  otherSide,
+  takesAnyGoodMove,
+} from '../openings/practice'
 import { movesOf } from './describeLine'
 import { LineMoves } from './LineMoves'
 import type { Practice } from './usePractice'
@@ -56,10 +62,12 @@ function Question({ practice, title, note, playedBefore }: QuestionProps) {
       {note && <p className="status">{note}</p>}
       <div className="telling" aria-live="polite">
         <p className="sentence">
-          {judging || accepted ? `You played ${tried!.move.san}.` : prompt(practice)}
+          {judging || accepted
+            ? `${tried!.shown ? 'The move is' : 'You played'} ${tried!.move.san}.`
+            : prompt(practice)}
         </p>
         {judging && <p className="status">Asking Stockfish...</p>}
-        {tried?.feedback && (
+        {tried?.feedback && !tried.shown && (
           <p className={`verdict ${tried.feedback.kind}`}>
             {accepted ? 'A good move.' : tried.feedback.text}
           </p>
@@ -102,13 +110,13 @@ function prompt({ round, turn }: Practice): string {
   const { drill, played } = round!
   const them = sideName(otherSide(drill))
   if (isSettled(round!)) {
-    return `${drill.kind === 'own' ? 'Well done.' : 'That punishes it.'} Watch how it goes on.`
+    return `${takesAnyGoodMove(drill) ? 'Well done.' : 'That punishes it.'} Watch how it goes on.`
   }
   if (turn!.by === 'app') return `${them} to move...`
   if (isPunishing(round!) && round!.at === drill.start + 1) {
     return `${them} just made a mistake. How do you punish it?`
   }
-  if (drill.kind === 'own' && round!.at === drill.start + 1) {
+  if (takesAnyGoodMove(drill) && round!.at === firstQuestion(drill)) {
     return `${them} played ${moveName(played.at(-1)!.move)}. What do you play?`
   }
   if (played.length < 2) return `You play ${sideName(drill.side)}. What's your first move?`
@@ -161,7 +169,8 @@ function Finished({ practice, title, note, about, children }: FinishedProps) {
       <div aria-live="polite">
         {again.length === 0 ? (
           <p className="verdict good">
-            ✓ Practiced. You found {drill.kind === 'own' ? 'good moves' : 'every move'}.
+            ✓ {drill.kind === 'what-if' ? '' : 'Practiced. '}You found{' '}
+            {takesAnyGoodMove(drill) ? 'good moves' : 'every move'}.
           </p>
         ) : (
           <p className="verdict weaker">Look at {again.join(', ')} again.</p>

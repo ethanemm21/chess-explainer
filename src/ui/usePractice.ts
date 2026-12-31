@@ -2,6 +2,7 @@ import type { Move } from 'chess.js'
 import { useEffect, useRef, useState } from 'react'
 import { moveName } from '../chess/game'
 import { EngineError, type Engine } from '../engine/engine'
+import { drillAfter } from '../openings/exercise'
 import {
   advance,
   answer,
@@ -11,12 +12,12 @@ import {
   isSettled,
   slip,
   startRound,
+  takesAnyGoodMove,
   turnOf,
   type Drill,
   type Feedback,
   type Round,
 } from '../openings/practice'
-import { drillAfter } from '../practice/ownGames'
 import { evaluate } from '../review/analyze'
 import type { Line } from '../review/line'
 import { LINE_NODES } from '../review/thresholds'
@@ -35,6 +36,8 @@ interface Tried {
   feedback: Feedback | null
   /** Another good move, in an exercise where that is right as well. */
   accepted: boolean
+  /** Asked for with a hint, and not found by the visitor. */
+  shown: boolean
   /** How it gets punished. Only for a mistake, and it takes a little longer. */
   why: Line | null
 }
@@ -153,7 +156,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     async function ask(attempted: Attempt) {
       const judgement = await judge(attempted, context)
       const feedback = feedbackOn(attempted.steps.at(-1)!.move, judgement)
-      const accepted = feedback.kind === 'good' && drill?.kind === 'own'
+      const accepted = feedback.kind === 'good' && !!drill && takesAnyGoodMove(drill)
       show({ feedback, accepted })
       if (accepted) {
         const next = await drillAfter(drill, attempted.steps, context)
@@ -172,9 +175,9 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     return () => controller.abort()
   }, [engine, attempted])
 
-  function play(move: Move) {
+  function play(move: Move, shown = false) {
     if (!round) return
-    const next = answer(round, move)
+    const next = round.drill.unfinished ? null : answer(round, move)
     if (next) return goTo(next)
     clear()
     setTried({
@@ -182,6 +185,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
       move,
       feedback: null,
       accepted: false,
+      shown,
       why: null,
     })
   }
@@ -189,6 +193,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
   /** First points at the piece. Asked again, it plays the move. */
   function hint() {
     if (!round || !question) return
+    if (hinted && round.drill.unfinished) return play(question.move, true)
     if (hinted) return goTo(advance(round))
     clear()
     setHinted(true)
@@ -211,7 +216,7 @@ export function usePractice({ engine, first, onPracticed }: Options) {
     step: shown,
     canMove: question !== null && !judging && !accepted && !why,
     question,
-    play,
+    play: (move: Move) => play(move),
     hint,
     hinted,
     tried,

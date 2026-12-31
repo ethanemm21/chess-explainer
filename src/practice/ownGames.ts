@@ -1,20 +1,14 @@
-import { Chess, type Color, type Move } from 'chess.js'
+import type { Color, Move } from 'chess.js'
 import { loadGame, moveName, PgnError, type Game } from '../chess/game'
 import { sideName } from '../chess/words'
 import type { PlayerGames } from '../chesscom/client'
 import type { GameSummary } from '../chesscom/games'
 import type { Engine } from '../engine/engine'
-import { toUci } from '../engine/uci'
 import { familyOf, followBook, type Book, type Family } from '../openings/book'
+import { bestPlay, questionsFrom } from '../openings/exercise'
 import type { Drill } from '../openings/practice'
-import {
-  chanceFor,
-  describeEvaluation,
-  evaluate,
-  evaluateGame,
-  letPageDraw,
-} from '../review/analyze'
-import { playOut, type Line, type SearchContext, type Step } from '../review/line'
+import { chanceFor, evaluate, evaluateGame, letPageDraw } from '../review/analyze'
+import type { Line, SearchContext, Step } from '../review/line'
 import { findMoments } from '../review/moments'
 import { BIG_DROP, GOOD_TRY, LINE_NODES, OWN_FLOOR } from '../review/thresholds'
 import { attempt, goOn, judge } from '../review/tryMove'
@@ -23,10 +17,6 @@ import { attempt, goOn, judge } from '../review/tryMove'
 const OPENING_PLIES = 24
 /** Later slips in the same game often follow from the first ones. */
 const MOST_PER_GAME = 2
-/** The most moves asked in one exercise. */
-const QUESTIONS = 3
-/** The most better moves shown afterwards. */
-const MOST_BETTER = 3
 /** Don't walk through years of games when nothing fits. */
 const MOST_MONTHS = 12
 
@@ -260,22 +250,9 @@ export async function drillFor(spot: Spot, context: SearchContext): Promise<Dril
     side: spot.side,
     start,
     opening: start,
-    asks: new Set(Array.from({ length: QUESTIONS }, (_, index) => start + 1 + index * 2)),
+    asks: questionsFrom(start + 1),
   }
 }
-
-/** After another good move, the exercise goes on from there. */
-export async function drillAfter(
-  drill: Drill,
-  steps: readonly Step[],
-  context: SearchContext,
-): Promise<Drill> {
-  const start = drill.line.steps[drill.start]!.move.before
-  return { ...drill, line: await bestPlay(drill.side, start, steps, context) }
-}
-
-const bestPlay = (side: Color, start: string, steps: readonly Step[], context: SearchContext) =>
-  playOut({ id: 'try', title: '', side, start, lead: [], replies: [] }, context, undefined, steps)
 
 /** What to say once the exercise is over. */
 export interface Lookback {
@@ -307,41 +284,6 @@ export async function lookBack(
     theirs: aboutTheirs(their, gift, clean),
     verdict: judgement.verdict.text,
     line: await goOn(tried, judgement, context),
-  }
-}
-
-/** A move that would have been right, and how the game goes on after it. */
-export interface BetterMove {
-  move: Move
-  score: string
-  line: Line
-}
-
-/**
- * The best moves instead of the one played, Stockfish's own choice first. For
- * the next one, Stockfish may choose among the moves that are left. Stops at
- * the first one that the exercise wouldn't call right.
- */
-export async function betterMoves(
-  steps: readonly Step[],
-  context: SearchContext,
-  onFound: (found: BetterMove) => void,
-) {
-  const { after: fen } = steps.at(-1)!.move
-  const { engine, signal, priority } = context
-  let left = new Chess(fen).moves({ verbose: true }).map(toUci)
-  for (let count = 0; count < MOST_BETTER && left.length > 0; count++) {
-    const only = count === 0 ? undefined : left
-    const choice = await engine.search(fen, { nodes: LINE_NODES, only, signal, priority })
-    const move = choice.moves[0]
-    const tried = attempt(move, steps, 'stockfish')
-    const judgement = await judge(tried, context)
-    if (judgement.verdict.kind !== 'best' && judgement.verdict.kind !== 'good') return
-    const line = await goOn(tried, judgement, context)
-    signal.throwIfAborted()
-    // The score from before the move, as in the text about the move played in the game.
-    onFound({ move, score: describeEvaluation({ over: null, line: choice }), line })
-    left = left.filter((other) => other !== toUci(move))
   }
 }
 

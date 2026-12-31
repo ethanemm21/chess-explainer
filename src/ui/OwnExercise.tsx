@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { moveName } from '../chess/game'
 import type { GameSummary } from '../chesscom/games'
-import { EngineError, type Engine } from '../engine/engine'
+import type { Engine } from '../engine/engine'
+import { betterMoves, type BetterMove } from '../openings/exercise'
 import type { Drill } from '../openings/practice'
 import {
   aboutBook,
-  betterMoves,
   drillFor,
   lookBack,
   theirMove,
-  type BetterMove,
   type Lookback,
   type Spot,
 } from '../practice/ownGames'
+import { askEngine } from './askEngine'
+import { GoodMoves } from './GoodMoves'
 import { Link } from './Link'
 import { dateFormat } from './OwnOpening'
 import { PracticeBoard } from './PracticeBoard'
@@ -46,30 +47,19 @@ export function OwnExercise(props: Props) {
   const { round, over } = practice
   const clean = round?.slips.size === 0
 
-  /** Runs until the exercise is left. */
-  function ask(work: (signal: AbortSignal) => Promise<void>) {
-    const controller = new AbortController()
-    work(controller.signal).catch((problem: unknown) => {
-      if (controller.signal.aborted) return
-      if (!(problem instanceof EngineError)) throw problem
-      setError(problem.message)
-    })
-    return () => controller.abort()
-  }
-
   useEffect(
     () =>
-      ask(async (signal) => {
+      askEngine(async (signal) => {
         const drill = await drillFor(spot, { engine, signal, priority: 'now' })
         signal.throwIfAborted()
         setDrill(drill)
-      }),
+      }, setError),
     [engine, spot],
   )
 
   useEffect(() => {
     if (!over || !drill) return
-    return ask(async (signal) => {
+    return askEngine(async (signal) => {
       const steps = drill.line.steps.slice(0, drill.start + 1)
       const context = { engine, signal, priority: 'now' as const }
       setBetter([])
@@ -77,7 +67,7 @@ export function OwnExercise(props: Props) {
       signal.throwIfAborted()
       setLookback(found)
       await betterMoves(steps, context, (move) => setBetter((now) => [...now, move]))
-    })
+    }, setError)
   }, [engine, spot, drill, over, clean])
 
   const { finds } = spot
@@ -86,24 +76,7 @@ export function OwnExercise(props: Props) {
   const title = mix ? 'Mix' : position
   const about = (
     <>
-      {better.length > 0 && (
-        <div className="own-better">
-          <h3>{better.length === 1 ? 'The best move here' : 'Good moves here, best first'}</h3>
-          <ul>
-            {better.map(({ move, score, line }) => (
-              <li key={move.san}>
-                <button
-                  type="button"
-                  className="what-if"
-                  onClick={() => practice.showLine(`What happens after ${moveName(move)}`, line)}
-                >
-                  {moveName(move)} <small>Stockfish scores it {score}. Show me</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <GoodMoves practice={practice} moves={better} />
       <div className="own-game">
         <h3>In your {finds.length > 1 ? 'latest ' : ''}game</h3>
         {lookback ? (
